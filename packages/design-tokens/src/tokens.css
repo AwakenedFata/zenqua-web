@@ -1,0 +1,86 @@
+/* ZenQua Canonical Design Tokens — Generated from packages/design-tokens/tokens.json (WCAG 2.2 AA/AAA Verified) */
+:root {
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #0b5d57;
+  --brand-deep: #123b3a;
+  --brand-primary-soft: #e1f2f0;
+
+  --surface-canvas: #f5f8f6;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #ebf2ee;
+  --surface-sidebar: #edf3f0;
+  --surface-scrim: rgba(20, 35, 33, 0.44);
+
+  --text-primary: #142321;
+  --text-secondary: #4b5c58;
+  --text-muted: #556662;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #d4dfda;
+  --border-strong: #7a8c87;
+  --border-focus: #0f766e;
+
+  --status-success-fg: #116b49;
+  --status-success-bg: #e6f4ee;
+  --status-success-border: #1a7f58;
+
+  --status-warning-fg: #8a560b;
+  --status-warning-bg: #fdf3e1;
+  --status-warning-border: #a66a12;
+
+  --status-danger-fg: #b33630;
+  --status-danger-bg: #fcebea;
+  --status-danger-border: #c2413b;
+
+  --status-info-fg: #1f5693;
+  --status-info-bg: #e8f1fa;
+  --status-info-border: #2563a6;
+
+  --status-neutral-fg: #475753;
+  --status-neutral-bg: #e9efec;
+  --status-neutral-border: #72847f;
+
+  --chart-measured: #0f766e;
+  --chart-estimated: #3b6e8c;
+  --chart-submeter: #5c6b73;
+  --chart-target: #123b3a;
+  --chart-anomaly: #b33630;
+  --chart-grid: #dde6e1;
+
+  --uw-shallow: #22a3d4;
+  --uw-midwater: #1a85bc;
+  --uw-seabed: #13699e;
+  --uw-ink-primary: #062433;
+  --uw-ink-secondary: #0f384a;
+  --uw-cta-primary: #0c4b5c;
+  --uw-cta-primary-hover: #083947;
+  --uw-focus-ring: #073042;
+
+  --glass-uw-nav: rgba(242, 251, 255, 0.62);
+  --glass-uw-hero: rgba(242, 251, 255, 0.58);
+  --glass-uw-status: rgba(242, 251, 255, 0.64);
+  --glass-uw-btn: rgba(255, 255, 255, 0.66);
+  --glass-uw-fallback: #f2fbff;
+  --glass-uw-border: rgba(255, 255, 255, 0.78);
+  --glass-light-surface: rgba(255, 255, 255, 0.78);
+  --glass-light-border: rgba(15, 118, 110, 0.22);
+
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px rgba(20, 35, 33, 0.05);
+  --shadow-floating: 0 8px 24px rgba(18, 59, 58, 0.1), 0 2px 6px rgba(20, 35, 33, 0.06);
+  --shadow-sheet: 0 -4px 20px rgba(18, 59, 58, 0.12);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-normal: 180ms;
+  --dur-moderate: 240ms;
+}

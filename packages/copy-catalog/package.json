@@ -1,0 +1,28 @@
+{
+  "name": "@zenqua/copy-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Single authoritative Bahasa Indonesia plain-language UI copy catalog shared by ZenQua Web (Phase 4) and Flutter Mobile (Phase 5)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./id.json": "./id.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@zenqua/config": "workspace:*",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

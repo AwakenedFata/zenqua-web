@@ -1,0 +1,1107 @@
+openapi: 3.1.0
+info:
+  title: ZenQua API
+  version: 0.5.0-phase6b
+  description: >-
+    Canonical REST API contract (/api/v1) for ZenQua — Smart Water Conservation.
+    All private endpoints verify Supabase Auth JWTs via JWKS and enforce fail-closed
+    transaction-scoped PostgreSQL RLS isolation (DEC-013, DEC-019). Includes Phase 3
+    CRUD, Phase 6A deterministic Water Intelligence, Forecasts, Per-Meter Anomalies,
+    Reports & CSV Export, and Phase 6B Server-Side Groq AI Gateway, Tirta AI Chat,
+    AI-Enriched Recommendations & Quota Transparency (DEC-023, DEC-025).
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development NestJS API
+tags:
+  - name: Health
+  - name: Users
+  - name: Households
+  - name: Invitations
+  - name: Meters
+  - name: Readings
+  - name: Goals
+  - name: Audit
+  - name: Analytics
+  - name: Alerts
+  - name: Recommendations
+  - name: Reports
+  - name: AI
+paths:
+  /health:
+    get:
+      operationId: getLiveness
+      summary: Liveness probe
+      tags: [Health]
+      responses:
+        '200':
+          description: Service process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /health/ready:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe including PostgreSQL connectivity
+      tags: [Health]
+      responses:
+        '200':
+          description: Service and database connection are ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /openapi.json:
+    get:
+      operationId: getOpenApiSpec
+      summary: Machine-readable OpenAPI 3.1 specification
+      tags: [Health]
+      responses:
+        '200':
+          description: OpenAPI 3.1 JSON document
+  /me:
+    get:
+      operationId: getCurrentUser
+      summary: Get authenticated user's profile and active household memberships
+      tags: [Users]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: User profile and active households
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      operationId: updateCurrentUser
+      summary: Update caller's own profile (displayName, preferredUnit)
+      tags: [Users]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                preferredUnit:
+                  $ref: '#/components/schemas/VolumeUnit'
+      responses:
+        '200':
+          description: Updated profile
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /households:
+    post:
+      operationId: createHousehold
+      summary: Atomically create a household and assign caller as OWNER (DEC-019)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                timezone:
+                  type: string
+                  default: Asia/Jakarta
+      responses:
+        '201':
+          description: Created household with OWNER membership
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    get:
+      operationId: listHouseholds
+      summary: List caller's active households
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: Active households list
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /households/{householdId}:
+    get:
+      operationId: getHousehold
+      summary: Get household details (MEMBER+)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Household details
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      operationId: updateHousehold
+      summary: Update household name or IANA timezone (OWNER only)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                timezone:
+                  type: string
+      responses:
+        '200':
+          description: Updated household
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /households/{householdId}/members:
+    get:
+      operationId: listHouseholdMembers
+      summary: List active household members with safe co-member display names (MEMBER+)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Active household members
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /households/{householdId}/members/{memberId}:
+    patch:
+      operationId: updateMemberRole
+      summary: Change member role (OWNER only; guards sole OWNER)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MemberId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: '#/components/schemas/HouseholdRole'
+      responses:
+        '200':
+          description: Updated membership
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: removeMember
+      summary: Remove member from household (OWNER only; guards sole OWNER)
+      tags: [Households]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MemberId'
+      responses:
+        '200':
+          description: Member removed
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /households/{householdId}/invitations:
+    get:
+      operationId: listInvitations
+      summary: List household invitations (OWNER only)
+      tags: [Invitations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Invitations list with explicit demoMode/deliveryNotice when SMTP is disabled
+    post:
+      operationId: createInvitation
+      summary: Create SHA-256 hashed household invitation token (OWNER only; DEC-012)
+      tags: [Invitations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invitedEmail:
+                  type: string
+                  format: email
+                role:
+                  $ref: '#/components/schemas/HouseholdRole'
+                expiresInHours:
+                  type: integer
+                  minimum: 1
+                  maximum: 168
+                  default: 72
+      responses:
+        '201':
+          description: One-time inviteToken returned with explicit [DEMO MODE — Email Not Sent] notice if SMTP unconfigured
+  /households/{householdId}/invitations/{invitationId}:
+    delete:
+      operationId: revokeInvitation
+      summary: Revoke pending invitation (OWNER only)
+      tags: [Invitations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/InvitationId'
+      responses:
+        '200':
+          description: Invitation revoked
+  /invitations/accept:
+    post:
+      operationId: acceptInvitation
+      summary: Accept a household invitation token without non-member enumeration (DEC-019)
+      tags: [Invitations]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Joined household with assigned role
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /households/{householdId}/meters:
+    get:
+      operationId: listMeters
+      summary: List paginated household water meters (MEMBER+)
+      tags: [Meters]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: activeOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated water meters list
+    post:
+      operationId: createMeter
+      summary: Register a household water meter (OWNER only; DEC-016)
+      tags: [Meters]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                locationLabel:
+                  type: string
+                  nullable: true
+                sourceUnit:
+                  $ref: '#/components/schemas/VolumeUnit'
+                contributesToHouseholdTotal:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: Water meter created
+  /households/{householdId}/meters/{meterId}:
+    get:
+      operationId: getMeter
+      summary: Get water meter details and latest reading (MEMBER+)
+      tags: [Meters]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MeterId'
+      responses:
+        '200':
+          description: Water meter detail
+    patch:
+      operationId: updateMeter
+      summary: Update water meter metadata (OWNER only; locks sourceUnit once readings exist)
+      tags: [Meters]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MeterId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                locationLabel:
+                  type: string
+                  nullable: true
+                sourceUnit:
+                  $ref: '#/components/schemas/VolumeUnit'
+                contributesToHouseholdTotal:
+                  type: boolean
+      responses:
+        '200':
+          description: Water meter updated
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /households/{householdId}/meters/{meterId}/status:
+    patch:
+      operationId: updateMeterStatus
+      summary: Activate or deactivate a water meter (OWNER only)
+      tags: [Meters]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MeterId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive:
+                  type: boolean
+      responses:
+        '200':
+          description: Meter status updated
+  /households/{householdId}/meters/{meterId}/readings:
+    post:
+      operationId: createMeterReading
+      summary: Record cumulative water meter reading with decimal-safe canonical liters & reset confirmation (DEC-009)
+      tags: [Readings]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/MeterId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recordedAt, rawValue, rawUnit]
+              properties:
+                recordedAt:
+                  type: string
+                  format: date-time
+                rawValue:
+                  oneOf:
+                    - type: string
+                    - type: number
+                rawUnit:
+                  $ref: '#/components/schemas/VolumeUnit'
+                notes:
+                  type: string
+                  nullable: true
+                confirmReset:
+                  type: boolean
+                  default: false
+                resetReason:
+                  type: string
+      responses:
+        '201':
+          description: Meter reading stored with canonical_liters
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /households/{householdId}/readings:
+    get:
+      operationId: listReadings
+      summary: List paginated household meter readings with optional meter/date filters (MEMBER+)
+      tags: [Readings]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: waterMeterId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Paginated readings list
+  /households/{householdId}/readings/{readingId}:
+    patch:
+      operationId: updateReading
+      summary: Correct a meter reading (OWNER or original recorder; marks CORRECTED & audit logged)
+      tags: [Readings]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/ReadingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rawValue:
+                  oneOf:
+                    - type: string
+                    - type: number
+                notes:
+                  type: string
+                  nullable: true
+                correctionReason:
+                  type: string
+      responses:
+        '200':
+          description: Reading corrected
+    delete:
+      operationId: deleteReading
+      summary: Delete a meter reading (OWNER only; audit logged)
+      tags: [Readings]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/ReadingId'
+      responses:
+        '200':
+          description: Reading deleted
+  /households/{householdId}/goals:
+    get:
+      operationId: listGoals
+      summary: Get active effective-dated household daily target and immutable history (DEC-014)
+      tags: [Goals]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Active goal and history
+    post:
+      operationId: createGoal
+      summary: Create new effective-dated household daily target in liters/day (OWNER only; DEC-014)
+      tags: [Goals]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetLitersPerDay]
+              properties:
+                targetLitersPerDay:
+                  oneOf:
+                    - type: string
+                    - type: number
+                effectiveFrom:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Goal created
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /households/{householdId}/audit-logs:
+    get:
+      operationId: listAuditLogs
+      summary: List paginated append-only household audit logs (OWNER only)
+      tags: [Audit]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated audit log entries
+  /households/{householdId}/dashboard:
+    get:
+      operationId: getHouseholdDashboard
+      summary: Get server-aggregated household water dashboard (contributing meters only, Catatan Langsung vs Perkiraan Harian, independent forecast & per-meter anomaly readiness)
+      tags: [Analytics]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 14d, 30d, this_month]
+            default: 14d
+      responses:
+        '200':
+          description: Household dashboard payload
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /households/{householdId}/analytics:
+    get:
+      operationId: getHouseholdAnalytics
+      summary: Get detailed daily analytics, per-meter breakdown, effective-dated target attainment, and prior-period comparison
+      tags: [Analytics]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 14d, 30d, this_month, last_month]
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: waterMeterId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detailed analytics payload
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /households/{householdId}/anomalies/baselines:
+    get:
+      operationId: listAnomalyBaselines
+      summary: Get per-meter anomaly_baseline_status (INSUFFICIENT_BASELINE X/7, RESET_PENDING, READY) and calibrated thresholds (DEC-014)
+      tags: [Alerts]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Per-meter anomaly readiness list
+  /households/{householdId}/alerts:
+    get:
+      operationId: listAlerts
+      summary: List paginated household unusual-usage alerts with immutable evidenceSnapshot (Rincian Perbandingan)
+      tags: [Alerts]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, ACKNOWLEDGED, DISMISSED]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [LOW, MEDIUM, HIGH]
+        - name: waterMeterId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated alerts and per-meter baseline readiness
+  /households/{householdId}/alerts/{alertId}:
+    patch:
+      operationId: updateAlertStatus
+      summary: Acknowledge or dismiss an unusual-usage alert (audit logged)
+      tags: [Alerts]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/AlertId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [ACKNOWLEDGED, DISMISSED]
+                note:
+                  type: string
+                  maxLength: 300
+      responses:
+        '200':
+          description: Updated alert
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /households/{householdId}/recommendations:
+    get:
+      operationId: listRecommendations
+      summary: Get cached deterministic rule-based household water conservation recommendations (zero Groq in Phase 6A)
+      tags: [Recommendations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, COMPLETED, DISMISSED]
+            default: ACTIVE
+      responses:
+        '200':
+          description: Prioritized rule-based recommendations
+  /households/{householdId}/recommendations/refresh:
+    post:
+      operationId: refreshRecommendations
+      summary: Deterministically refresh active household rule-based recommendations (rate limited)
+      tags: [Recommendations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Refreshed recommendations
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /households/{householdId}/recommendations/{recommendationId}/feedback:
+    patch:
+      operationId: submitRecommendationFeedback
+      summary: Record HELPFUL, NOT_HELPFUL, or COMPLETED feedback on a recommendation (audit logged)
+      tags: [Recommendations]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/RecommendationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feedback]
+              properties:
+                feedback:
+                  type: string
+                  enum: [HELPFUL, NOT_HELPFUL, COMPLETED]
+      responses:
+        '200':
+          description: Updated recommendation with persisted feedback
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /households/{householdId}/reports/summary:
+    get:
+      operationId: getReportSummary
+      summary: Generate structured Laporan Pemakaian Air summary for print/PDF across Web and Mobile
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Structured printable report summary
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /households/{householdId}/reports/export.csv:
+    get:
+      operationId: exportReportCsv
+      summary: Security-gated CSV export with RBAC, rate limit (429 Retry-After), row/date bounds, and formula-injection sanitization (DEC-012)
+      tags: [Reports]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: waterMeterId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Sanitized UTF-8 CSV attachment
+          content:
+            text/csv:
+              schema:
+                type: string
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /ai/quota-status:
+    get:
+      operationId: getAiQuotaStatus
+      summary: Get measurable AI quota, mode, cache TTL, and 24h efficiency telemetry (Screen 18 DEC-023)
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: householdId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Measurable technical AI quota & mode status (zero kWh/CO2 claims)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /households/{householdId}/chat/sessions:
+    get:
+      operationId: listChatSessions
+      summary: List caller's private Tirta AI chat sessions in the active household
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '200':
+          description: Paginated list of caller's chat sessions (max 20)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createChatSession
+      summary: Create a new Tirta AI chat session in the active household
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+      responses:
+        '201':
+          description: Chat session created
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /households/{householdId}/chat/sessions/{sessionId}:
+    delete:
+      operationId: deleteChatSession
+      summary: Delete caller's own Tirta AI chat session
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session deleted
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /households/{householdId}/chat/sessions/{sessionId}/messages:
+    get:
+      operationId: getChatMessages
+      summary: Read message history for caller's own Tirta AI chat session
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session metadata and chronological chat messages
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: sendChatMessage
+      summary: Send a Bahasa Indonesia message to Tirta AI (server-side Groq with strict PII stripping & deterministic fallback)
+      tags: [AI]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HouseholdId'
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '201':
+          description: User message & Tirta AI (or deterministic fallback) assistant reply persisted with AiUsageLog
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth JWT verified against SUPABASE_JWKS_URL (iss, aud, exp, UUID sub)
+  parameters:
+    HouseholdId:
+      name: householdId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InvitationId:
+      name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MeterId:
+      name: meterId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReadingId:
+      name: readingId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AlertId:
+      name: alertId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RecommendationId:
+      name: recommendationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    Unauthorized:
+      description: Missing, invalid, or expired JWT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Authenticated user lacks household membership or OWNER role
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Business state conflict (duplicate timestamp, locked unit, sole owner, etc.)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationError:
+      description: Schema validation failed or meter reset confirmation required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimited:
+      description: Rate limit exceeded; inspect Retry-After header
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: Service is degraded (database unreachable)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    AppEnvironment:
+      type: string
+      enum: [local, test, staging, production]
+    VolumeUnit:
+      type: string
+      enum: [LITER, CUBIC_METER]
+    HouseholdRole:
+      type: string
+      enum: [OWNER, MEMBER]
+    ReadingQualityStatus:
+      type: string
+      enum: [VALID, SUSPECT_RESET, METER_REPLACED, CORRECTED]
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, totalItems, totalPages]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalItems: { type: integer }
+        totalPages: { type: integer }
+    HealthResponse:
+      type: object
+      required: [status, service, version, environment, timestamp, uptimeSeconds, requestId]
+      properties:
+        status: { type: string, enum: [ok] }
+        service: { type: string }
+        version: { type: string }
+        environment: { $ref: '#/components/schemas/AppEnvironment' }
+        timestamp: { type: string, format: date-time }
+        uptimeSeconds: { type: number }
+        requestId: { type: string }
+    ReadinessResponse:
+      allOf:
+        - $ref: '#/components/schemas/HealthResponse'
+        - type: object
+          required: [checks]
+          properties:
+            checks:
+              type: object
+              required: [database]
+              properties:
+                database: { type: string, enum: [up, down] }
+    MeResponse:
+      type: object
+      required: [profile, households]
+      properties:
+        profile:
+          type: object
+          required: [userId, displayName, preferredUnit]
+          properties:
+            userId: { type: string, format: uuid }
+            displayName: { type: string }
+            preferredUnit: { $ref: '#/components/schemas/VolumeUnit' }
+        households:
+          type: array
+          items:
+            type: object
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId, timestamp]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }
+            timestamp: { type: string, format: date-time }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }

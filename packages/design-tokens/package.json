@@ -1,0 +1,26 @@
+{
+  "name": "@zenqua/design-tokens",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Canonical ZenQua WCAG 2.2 AA design tokens shared by Web (Next.js) and Mobile (Flutter)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@zenqua/config": "workspace:*"
+  }
+}

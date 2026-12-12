@@ -1,0 +1,25 @@
+{
+  "name": "@zenqua/api-contract",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared OpenAPI 3.1 contract and typed DTO schemas for ZenQua /api/v1",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@zenqua/config": "workspace:*"
+  }
+}
