@@ -1,0 +1,6 @@
+# ZenQua Monorepo Workspace (Node.js / TypeScript ONLY — DEC-006)
+# Flutter / Dart (apps/mobile) is managed exclusively via flutter pub / dart tooling.
+packages:
+  - 'apps/api'
+  - 'apps/web'
+  - 'packages/*'

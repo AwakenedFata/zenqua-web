@@ -1,0 +1,41 @@
+{
+  "name": "zenqua-monorepo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "ZenQua — Smart Water Conservation (UAS Green Computing & Sustainable AI)",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=9.15.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @zenqua/api dev",
+    "dev:web": "pnpm --filter @zenqua/web dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:deps": "pnpm audit --audit-level=high",
+    "db:up": "docker compose -f infra/docker/docker-compose.yml up -d",
+    "db:down": "docker compose -f infra/docker/docker-compose.yml down",
+    "db:logs": "docker compose -f infra/docker/docker-compose.yml logs -f postgres",
+    "check:all": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "pnpm": {
+    "overrides": {
+      "effect": "^3.22.1"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "@types/node": "^24.0.0",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

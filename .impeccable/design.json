@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T09:10:00Z",
+  "title": "Design System: ZenQua",
+  "extensions": {
+    "colorMeta": {
+      "brand-primary": { "role": "primary", "displayName": "Estuarine Teal", "canonical": "#0F766E", "tonalRamp": ["#062B28", "#0A4641", "#0B5D57", "#0F766E", "#2C928A", "#68B5AE", "#B1DCD8", "#E1F2F0"] },
+      "brand-deep": { "role": "primary", "displayName": "Abyssal Pine", "canonical": "#123B3A", "tonalRamp": ["#081A1A", "#0D2B2A", "#123B3A", "#225352", "#3F7372", "#729D9C", "#B4CECD", "#E5F0F0"] },
+      "surface-canvas": { "role": "neutral", "displayName": "Mineral Mist Canvas", "canonical": "#F5F8F6", "tonalRamp": ["#142321", "#2B3D3A", "#4B5C58", "#7A8C87", "#A8B8B3", "#D4DFDA", "#EBF2EE", "#F5F8F6"] },
+      "status-success-fg": { "role": "secondary", "displayName": "Botanical Jade (WCAG Revised)", "canonical": "#116B49", "tonalRamp": ["#072C1E", "#0C4B33", "#116B49", "#1A7F58", "#3AA077", "#79C2A3", "#BCE2D1", "#E6F4EE"] },
+      "status-warning-fg": { "role": "secondary", "displayName": "Mineral Ochre (WCAG Revised)", "canonical": "#8A560B", "tonalRamp": ["#3B2303", "#613B06", "#8A560B", "#A66A12", "#C9892C", "#E2B26B", "#F3D7AC", "#FDF3E1"] },
+      "status-danger-fg": { "role": "secondary", "displayName": "Terracotta Crimson (WCAG Revised)", "canonical": "#B33630", "tonalRamp": ["#4A1412", "#7D231F", "#B33630", "#C2413B", "#D96A64", "#E99D99", "#F6D0CE", "#FCEBEA"] },
+      "status-info-fg": { "role": "secondary", "displayName": "Hydrological Cobalt (WCAG Revised)", "canonical": "#1F5693", "tonalRamp": ["#0D2440", "#153D69", "#1F5693", "#2563A6", "#4B84C2", "#86B0DD", "#C2D9F1", "#E8F1FA"] },
+      "underwater-midwater": { "role": "primary", "displayName": "Sunlit Ocean Midwater & Luminous Glass (DEC-024 Rev 2)", "canonical": "#1A85BC", "tonalRamp": ["#062433", "#073042", "#083947", "#0C4B5C", "#0F384A", "#13699E", "#1A85BC", "#22A3D4", "#F2FBFF"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Public Landing (Screen 1) hero headline only." },
+      "kpi": { "displayName": "KPI Numeral", "purpose": "Primary dashboard tabular figures (1.75rem)." },
+      "headline": { "displayName": "Headline", "purpose": "Operate screen H1 titles." },
+      "title": { "displayName": "Title", "purpose": "Card headings, section titles, and sheet headers." },
+      "body": { "displayName": "Body", "purpose": "Core Bahasa Indonesia prose, Tirta AI replies, and methodology text (68ch max measure)." },
+      "body-compact": { "displayName": "Body Compact", "purpose": "Table cells, list rows, and form helper text." },
+      "label": { "displayName": "Label", "purpose": "Buttons, field labels, status badges, and inline chart annotations." },
+      "caption": { "displayName": "Caption", "purpose": "Timestamps, axis ticks, and data freshness footnotes (12px web floor)." },
+      "mono": { "displayName": "Monospace", "purpose": "Invite codes, request IDs, and technical audit timestamps only." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgba(20, 35, 33, 0.05)", "purpose": "Subtle resting separation paired with 1px hairline border." },
+      { "name": "floating", "value": "0 8px 24px rgba(18, 59, 58, 0.10), 0 2px 6px rgba(20, 35, 33, 0.06)", "purpose": "Modals, confirmation dialogs, and dropdown popovers." },
+      { "name": "sheet", "value": "0 -4px 20px rgba(18, 59, 58, 0.12)", "purpose": "Mobile bottom sheets and sticky mobile action drawers." }
+    ],
+    "motion": [
+      { "name": "duration-fast", "value": "120ms", "purpose": "Hover, focus, and chip selection transitions." },
+      { "name": "duration-normal", "value": "180ms", "purpose": "Panel reveal, accordion, and tab switch transitions." },
+      { "name": "duration-moderate", "value": "240ms", "purpose": "Modal and bottom-sheet open/close transitions." },
+      { "name": "ease-standard", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Default state-change easing; collapses to 0ms under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "320px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary task action (e.g., Catat Meteran, Simpan Catatan).",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Catat Meteran</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid transparent; border-radius: 10px; background: #0F766E; color: #FFFFFF; font: 600 13px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-primary:hover { background: #0B5D57; } .ds-btn-primary:focus-visible { outline: 2px solid #0F766E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary non-destructive action (e.g., Cetak / Simpan PDF, Batal).",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Cetak / Simpan PDF</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid #7A8C87; border-radius: 10px; background: #FFFFFF; color: #123B3A; font: 600 13px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-secondary:hover { background: #EBF2EE; } .ds-btn-secondary:focus-visible { outline: 2px solid #0F766E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Warning Status Badge (WCAG Revised)",
+      "kind": "chip",
+      "refersTo": "badge-warning",
+      "description": "Non-color-dependent anomaly, reset-pending, or demo-mode badge (5.59:1 contrast).",
+      "html": "<span class=\"ds-badge-warn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M8 1.5L14.5 13.5H1.5L8 1.5ZM7.25 6V9.75H8.75V6H7.25ZM7.25 11V12.5H8.75V11H7.25Z\"/></svg>Kemungkinan Anomali</span>",
+      "css": ".ds-badge-warn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: #FDF3E1; color: #8A560B; border: 1px solid #A66A12; font: 600 12px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }"
+    },
+    {
+      "name": "Estimated Data Badge",
+      "kind": "chip",
+      "refersTo": "badge-info",
+      "description": "Explicit transparency badge for Perkiraan Harian averaged consumption (6.54:1 contrast).",
+      "html": "<span class=\"ds-badge-info\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path fill=\"currentColor\" d=\"M7.25 7H8.75V11.5H7.25V7ZM7.25 4.5H8.75V6H7.25V4.5Z\"/></svg>Perkiraan Harian</span>",
+      "css": ".ds-badge-info { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: #E8F1FA; color: #1F5693; border: 1px solid #2563A6; font: 600 12px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }"
+    },
+    {
+      "name": "Meter Reading Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Tabular numeric meter reading input with unit suffix and canonical liter helper.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-meter\">Angka di Meteran Air</label><div class=\"ds-input-wrap\"><input id=\"ds-meter\" class=\"ds-input\" type=\"text\" value=\"142,500\" /><span class=\"ds-unit\">m³</span></div><span class=\"ds-help\">Setara 142.500 L · Catatan terakhir: 141,760 m³</span></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-label { font-size: 13px; font-weight: 600; color: #142321; } .ds-input-wrap { display: flex; align-items: center; border: 1px solid #7A8C87; border-radius: 6px; background: #FFFFFF; overflow: hidden; } .ds-input-wrap:focus-within { border-color: #0F766E; box-shadow: 0 0 0 2px rgba(15,118,110,0.22); } .ds-input { flex: 1; min-height: 44px; padding: 10px 14px; border: 0; font: 600 16px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #142321; background: transparent; } .ds-input:focus { outline: none; } .ds-unit { padding: 0 12px; font-size: 13px; font-weight: 600; color: #4B5C58; border-left: 1px solid #D4DFDA; } .ds-help { font-size: 12px; color: #4B5C58; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Ledger Metric Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Flat hairline-bordered KPI ledger card with explicit unit and status pill.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-head\"><span class=\"ds-card-kicker\">Rata-rata Harian</span><span class=\"ds-pill-ok\">Sesuai Target</span></div><div class=\"ds-kpi\">412 <span class=\"ds-kpi-unit\">L/hari</span></div><p class=\"ds-card-meta\">Target harian rumah: 450 L/hari · Catatan Langsung (2 Meteran Utama)</p></article>",
+      "css": ".ds-card { background: #FFFFFF; border: 1px solid #D4DFDA; border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(20,35,33,0.05); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; } .ds-card-kicker { font-size: 13px; font-weight: 600; color: #4B5C58; } .ds-pill-ok { padding: 3px 10px; border-radius: 9999px; background: #E6F4EE; color: #116B49; border: 1px solid #1A7F58; font-size: 12px; font-weight: 600; } .ds-kpi { font-size: 28px; font-weight: 700; color: #142321; font-variant-numeric: tabular-nums; line-height: 1.15; } .ds-kpi-unit { font-size: 15px; font-weight: 600; color: #4B5C58; } .ds-card-meta { margin: 8px 0 0; font-size: 13px; color: #4B5C58; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Hydrological Ledger",
+    "overview": "ZenQua is designed like a precision residential water instrument paired with an editorial household ledger. Standing beside a sunlit home meter on a phone or reviewing monthly household water use on a laptop, the interface replaces noisy utility clutter with quiet mineral surfaces, crisp tabular numerals, calibrated target waterlines, and candid data-sufficiency disclosures. Design ambition in ZenQua shows up as precision, legibility, and zero visual dishonesty rather than decorative water-ripple shaders or SaaS hype.",
+    "keyCharacteristics": [
+      "Daylight-first mineral-mist canvas (surface-canvas) paired with pure elevated ledger cards (surface-elevated) and 1px hairline structure (border-subtle).",
+      "Strictly WCAG 2.2 AA verified text and UI contrast across all base, sidebar, and tinted badge surfaces (zero failing pairs).",
+      "Explicit visual grammar separating Catatan Langsung (solid teal marks) from Perkiraan Harian (diagonal-hatched steel-blue marks + dashed projection) and Target harian (deep pine horizontal dashed waterline).",
+      "Native mobile architecture: Apple HIG (DEC-008) on iOS and Material Design 3 on Android, mapped from the same semantic token layer.",
+      "Zero external webfont dependencies and zero decorative animation loops to preserve Green Computing payload and battery budgets."
+    ],
+    "rules": [
+      { "name": "The Non-Color Status Rule", "body": "No color ever carries meaning alone. Every semantic status badge, banner, or chart highlight pairs its color with an explicit Bahasa Indonesia text label and a distinct shape, icon, or line pattern (solid vs. hatched vs. dashed).", "section": "colors" },
+      { "name": "The Liquid Glass Navigation-Only Rule (DEC-024 & Apple HIG)", "body": "Liquid Glass belongs exclusively to the floating Navigation & Control layer (top bars, floating menus, action pills, buttons). Content cards, charts, tables, and meter-reading forms stay 100% solid surface-elevated and automatically drop blur under prefers-reduced-transparency or Hemat Baterai.", "section": "colors" },
+      { "name": "The Restrained Accent Rule", "body": "brand-primary occupies <= 15% of any Operate screen, reserved strictly for primary actions, active navigation, focus rings, and measured consumption marks — never decorative card backgrounds.", "section": "colors" },
+      { "name": "The Future-Theme Slot Rule (DEC-022 Approved Option A)", "body": "Light theme only in MVP; components reference semantic token names (surface-canvas, text-primary, status-warning-fg), never raw hex literals, so post-MVP dark mode can map one new theme table without touching screen layouts.", "section": "colors" },
+      { "name": "The Tabular Ledger Rule", "body": "Every meter reading, consumption delta, liter total, percentage, date, and table column MUST use font-variant-numeric: tabular-nums lining-nums so numbers align cleanly and never shift horizontally during state updates.", "section": "typography" },
+      { "name": "The Unit-Coupled Number Rule", "body": "Never render a bare consumption number without its explicit unit (L, L/hari, m³) and, when derived from multi-day intervals, its Catatan Langsung or Perkiraan Harian qualification.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Content cards stay flat at rest. Elevation is earned only by layering or floating interruption (modals, popovers, bottom sheets) — never stacked shadow-on-shadow inside cards.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do pair every semantic color with an explicit Bahasa Indonesia text label and icon/pattern (The Non-Color Status Rule).",
+      "Do use the WCAG-revised foreground tokens (#8A560B warning, #116B49 success, #B33630 danger, #1F5693 info, #4B5C58 secondary text) across all light surfaces and tinted badges.",
+      "Do apply tabular-nums lining-nums and explicit volume units (L, m³, L/hari) on every meter value, chart label, and KPI card.",
+      "Do visually encode direct daily readings as solid bars (Catatan Langsung) and multi-day averaged/projected values as hatched or dashed marks (Perkiraan Harian).",
+      "Do preserve native OS conventions on Flutter (Cupertino tab bar/sheets/Dynamic Type/44pt on iOS; Material 3 NavigationBar/FAB/bottom sheets/sp/48dp on Android).",
+      "Do show explicit \"Pola normal: X dari 7 catatan\" progress during cold start and \"Pemakaian tidak biasa (kemungkinan anomali)\" wording when triggered.",
+      "Do honor prefers-reduced-motion / OS Reduce Motion by removing slide animations and keeping only instant or <= 100ms opacity crossfades."
+    ],
+    "donts": [
+      "Don't use raw PRD starter #B7791F (fails AA at 3.40:1–3.64:1) or #16845B on Surface #F5F8F6 (fails AA at 4.38:1) as text colors.",
+      "Don't render fake daily measured bars from a single multi-day cumulative reading without Perkiraan Harian hatched encoding.",
+      "Don't write \"Pipa bocor terdeteksi\" or claim physical IoT sensor detection anywhere in UI copy, alerts, or Tirta AI responses.",
+      "Don't import heavy three / @react-three/fiber (~180–200 KB gzipped) bundles, run multi-pass 60 FPS WebGL simulations behind Operate data tables/forms, apply Liquid Glass to content cards/tables, or load external webfont CDN bundles.",
+      "Don't show \"Aman / Tidak ada anomali\" while anomaly_baseline_status is INSUFFICIENT_BASELINE or RESET_PENDING.",
+      "Don't ship a compressed desktop sidebar layout onto mobile phones or transplant iOS Cupertino controls onto Android.",
+      "Don't claim an invitation email was sent when SMTP is unconfigured — always display [DEMO MODE — Email Not Sent]."
+    ]
+  }
+}

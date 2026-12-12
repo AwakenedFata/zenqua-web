@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+coverage/
+apps/api/src/generated/
+apps/mobile/
+pnpm-lock.yaml
+*.md
+docs/design/tokens.json
+packages/design-tokens/tokens.json
+.agent/
+.agents/
+.impeccable/
+docs/design/preview/

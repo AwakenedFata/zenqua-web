@@ -1,0 +1,43 @@
+# ZenQua Local Development & Test Infrastructure (DEC-013, DEC-018, DEC-020)
+# Usage:
+#   docker compose -f infra/docker/docker-compose.yml up -d
+#   docker compose -f infra/docker/docker-compose.yml --profile mail up -d
+#   docker compose -f infra/docker/docker-compose.yml down
+#
+# Credentials below are strictly local-only development defaults (never used in staging/production).
+
+name: zenqua-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zenqua-postgres
+    restart: unless-stopped
+    ports:
+      - '${LOCAL_PG_PORT:-5433}:5432'
+    environment:
+      POSTGRES_DB: zenqua_local
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: zenqua_local_super_pass
+    volumes:
+      - zenqua_pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d zenqua_local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # Optional local email capture for auth/invitation testing (DEC-020)
+  mailpit:
+    image: axllent/mailpit:v1.22
+    container_name: zenqua-mailpit
+    profiles: ['mail']
+    restart: unless-stopped
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  zenqua_pgdata:

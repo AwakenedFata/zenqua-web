@@ -1,0 +1,20 @@
+# Never copy secrets, VCS metadata, build caches, or Mobile/Web artifacts into API container builds
+.git
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+apps/web
+apps/mobile
+docs/reports
+infra/docker
+*.log
+*.apk
+*.mp4
+.next
+dist
+coverage
+.impeccable
+.agent
+.agents
