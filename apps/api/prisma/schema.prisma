@@ -1,0 +1,319 @@
+// ZenQua Prisma 7.10.1 Full Domain Schema (Phase 3 — DEC-009, DEC-012, DEC-013, DEC-014, DEC-015, DEC-016, DEC-019)
+// Connection URL is intentionally omitted per Prisma 7 standard:
+//   - CLI migrations: apps/api/prisma.config.ts via DIRECT_URL (zenqua_migrator)
+//   - Runtime queries: @prisma/adapter-pg + pg.Pool via DATABASE_URL (zenqua_app_runtime, NOBYPASSRLS)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum VolumeUnit {
+  LITER
+  CUBIC_METER
+}
+
+enum HouseholdRole {
+  OWNER
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  REMOVED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+enum ReadingSource {
+  MANUAL
+  CSV
+  IOT
+}
+
+enum ReadingQualityStatus {
+  VALID
+  SUSPECT_RESET
+  METER_REPLACED
+  CORRECTED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  DISMISSED
+}
+
+enum RecommendationSource {
+  RULES
+  AI_ENRICHED
+}
+
+enum RecommendationStatus {
+  ACTIVE
+  COMPLETED
+  DISMISSED
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model Profile {
+  userId        String     @id @map("user_id") @db.Uuid
+  displayName   String     @map("display_name") @db.VarChar(120)
+  preferredUnit VolumeUnit @default(LITER) @map("preferred_unit")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("profiles")
+}
+
+model Household {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   @db.VarChar(120)
+  timezone        String   @default("Asia/Jakarta") @db.VarChar(64)
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  members         HouseholdMember[]
+  invitations     HouseholdInvitation[]
+  waterMeters     WaterMeter[]
+  meterReadings   MeterReading[]
+  goals           ConsumptionGoal[]
+  alerts          Alert[]
+  recommendations Recommendation[]
+  chatSessions    ChatSession[]
+  chatMessages    ChatMessage[]
+  aiUsageLogs     AiUsageLog[]
+
+  @@index([createdByUserId])
+  @@map("households")
+}
+
+model HouseholdMember {
+  id          String           @id @default(uuid()) @db.Uuid
+  householdId String           @map("household_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  role        HouseholdRole    @default(MEMBER)
+  status      MembershipStatus @default(ACTIVE)
+  joinedAt    DateTime         @default(now()) @map("joined_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, userId])
+  @@index([userId, status])
+  @@index([householdId, status])
+  @@map("household_members")
+}
+
+model HouseholdInvitation {
+  id               String           @id @default(uuid()) @db.Uuid
+  householdId      String           @map("household_id") @db.Uuid
+  invitedEmail     String?          @map("invited_email") @db.VarChar(254)
+  role             HouseholdRole    @default(MEMBER)
+  tokenHash        String           @unique @map("token_hash") @db.VarChar(64)
+  status           InvitationStatus @default(PENDING)
+  invitedByUserId  String           @map("invited_by_user_id") @db.Uuid
+  expiresAt        DateTime         @map("expires_at") @db.Timestamptz(6)
+  acceptedByUserId String?          @map("accepted_by_user_id") @db.Uuid
+  acceptedAt       DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, status])
+  @@index([expiresAt])
+  @@map("household_invitations")
+}
+
+model WaterMeter {
+  id                         String        @id @default(uuid()) @db.Uuid
+  householdId                String        @map("household_id") @db.Uuid
+  name                       String        @db.VarChar(120)
+  locationLabel              String?       @map("location_label") @db.VarChar(120)
+  sourceUnit                 VolumeUnit    @default(CUBIC_METER) @map("source_unit")
+  sourceType                 ReadingSource @default(MANUAL) @map("source_type")
+  contributesToHouseholdTotal Boolean      @default(true) @map("contributes_to_household_total")
+  isActive                   Boolean       @default(true) @map("is_active")
+  createdAt                  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  readings  MeterReading[]
+  alerts    Alert[]
+
+  @@index([householdId, isActive])
+  @@index([householdId, contributesToHouseholdTotal])
+  @@map("water_meters")
+}
+
+model MeterReading {
+  id               String               @id @default(uuid()) @db.Uuid
+  householdId      String               @map("household_id") @db.Uuid
+  waterMeterId     String               @map("water_meter_id") @db.Uuid
+  recordedAt       DateTime             @map("recorded_at") @db.Timestamptz(6)
+  rawValue         Decimal              @map("raw_value") @db.Decimal(14, 3)
+  rawUnit          VolumeUnit           @map("raw_unit")
+  canonicalLiters  Decimal              @map("canonical_liters") @db.Decimal(14, 3)
+  source           ReadingSource        @default(MANUAL)
+  qualityStatus    ReadingQualityStatus @default(VALID) @map("quality_status")
+  notes            String?              @db.VarChar(500)
+  recordedByUserId String               @map("recorded_by_user_id") @db.Uuid
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  waterMeter WaterMeter @relation(fields: [waterMeterId], references: [id], onDelete: Cascade)
+
+  @@unique([waterMeterId, recordedAt])
+  @@index([householdId, recordedAt(sort: Desc)])
+  @@index([waterMeterId, recordedAt(sort: Desc)])
+  @@map("meter_readings")
+}
+
+model ConsumptionGoal {
+  id                 String   @id @default(uuid()) @db.Uuid
+  householdId        String   @map("household_id") @db.Uuid
+  targetLitersPerDay Decimal  @map("target_liters_per_day") @db.Decimal(14, 3)
+  effectiveFrom      DateTime @map("effective_from") @db.Date
+  createdByUserId    String   @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, effectiveFrom])
+  @@index([householdId, effectiveFrom(sort: Desc)])
+  @@map("consumption_goals")
+}
+
+model Alert {
+  id                   String        @id @default(uuid()) @db.Uuid
+  householdId          String        @map("household_id") @db.Uuid
+  waterMeterId         String        @map("water_meter_id") @db.Uuid
+  severity             AlertSeverity @default(MEDIUM)
+  status               AlertStatus   @default(OPEN)
+  title                String        @db.VarChar(200)
+  message              String        @db.Text
+  evidenceSnapshot     Json          @map("evidence_snapshot")
+  triggeredAt          DateTime      @default(now()) @map("triggered_at") @db.Timestamptz(6)
+  acknowledgedByUserId String?       @map("acknowledged_by_user_id") @db.Uuid
+  acknowledgedAt       DateTime?     @map("acknowledged_at") @db.Timestamptz(6)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  household  Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  waterMeter WaterMeter @relation(fields: [waterMeterId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, status, triggeredAt(sort: Desc)])
+  @@index([waterMeterId, triggeredAt(sort: Desc)])
+  @@map("alerts")
+}
+
+model Recommendation {
+  id               String               @id @default(uuid()) @db.Uuid
+  householdId      String               @map("household_id") @db.Uuid
+  source           RecommendationSource @default(RULES)
+  priority         Int                  @default(1)
+  title            String               @db.VarChar(200)
+  summary          String               @db.Text
+  actionSteps      Json                 @map("action_steps")
+  evidenceSnapshot Json                 @map("evidence_snapshot")
+  status           RecommendationStatus @default(ACTIVE)
+  expiresAt        DateTime?            @map("expires_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, status, priority])
+  @@map("recommendations")
+}
+
+model ChatSession {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String   @map("household_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  title       String   @db.VarChar(160)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  household Household     @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@index([householdId, userId, updatedAt(sort: Desc)])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id            String   @id @default(uuid()) @db.Uuid
+  householdId   String   @map("household_id") @db.Uuid
+  chatSessionId String   @map("chat_session_id") @db.Uuid
+  role          ChatRole
+  content       String   @db.Text
+  fallbackUsed  Boolean  @default(false) @map("fallback_used")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  household   Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  chatSession ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+
+  @@index([chatSessionId, createdAt])
+  @@index([householdId, createdAt(sort: Desc)])
+  @@map("chat_messages")
+}
+
+model AiUsageLog {
+  id               String   @id @default(uuid()) @db.Uuid
+  householdId      String   @map("household_id") @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  feature          String   @db.VarChar(64)
+  model            String   @db.VarChar(120)
+  status           String   @db.VarChar(32)
+  latencyMs        Int      @map("latency_ms")
+  promptTokens     Int?     @map("prompt_tokens")
+  completionTokens Int?     @map("completion_tokens")
+  fallbackUsed     Boolean  @default(false) @map("fallback_used")
+  requestId        String   @map("request_id") @db.VarChar(64)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("ai_usage_logs")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String?  @map("household_id") @db.Uuid
+  actorUserId String   @map("actor_user_id") @db.Uuid
+  action      String   @db.VarChar(80)
+  entityType  String   @map("entity_type") @db.VarChar(64)
+  entityId    String   @map("entity_id") @db.VarChar(64)
+  requestId   String   @map("request_id") @db.VarChar(64)
+  metadata    Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([householdId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
