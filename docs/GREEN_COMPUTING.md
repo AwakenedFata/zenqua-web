@@ -1,6 +1,6 @@
 # ZenQua — Green Computing & Sustainable AI Engineering Baseline
 
-**Phase:** Phase 7 Measured Performance & Green Computing Baseline (2026-12-09)  
+**Phase:** Phase 9 Live Cloud Staging & UAS Final Measured Baseline (2026-12-12)  
 **Policy Rule (`AGENTS.md` §10, `DEC-023`, `R-12`):** Report **strictly measurable technical metrics and verified engineering controls only**. Never fabricate energy (`kWh`), carbon (`CO2e`), or monetary (`Rp`) savings without verified measurement methodology.
 
 ---
@@ -62,10 +62,36 @@ Executed against compiled NestJS (`apps/api/dist/main.js`, `DB_POOL_MAX=10`, ful
 
 ---
 
-## 4. Live Observed Groq Account Baseline (2026-12-09 Smoke Check)
+## 4. Live Observed Groq Account Baseline (Phase 7 & Phase 8 Staging Smoke Checks)
 
 - **Endpoint:** `POST https://api.groq.com/openai/v1/chat/completions` (`openai/gpt-oss-20b`, `reasoning_effort='low'`, strict `json_schema`)
-- **Latency:** `1,426 ms`
-- **Tokens:** `1,286` prompt tokens + `341` completion tokens (`1,627` total)
+- **Phase 7 Smoke:** `1,426 ms`, `1,286` prompt + `341` completion tokens (`1,627` total)
+- **Phase 8 Live Staging (`zenqua-staging`, `TIRTA_CHAT`):** `1,233 ms`, `823` prompt + `163` completion tokens (`986` total, `fallbackUsed: false`)
 - **Observed Account Headers:** `x-ratelimit-limit-requests = 1000` (RPD), `x-ratelimit-limit-tokens = 8000` (TPM)
-- **Unmeasured / Intentionally Omitted:** Server watt-hours (`kWh`), hardware embodied carbon (`CO2e`), physical mobile device GPU/battery drain, and household monetary water-bill savings (`Rp`) are **NOT measured** and therefore **NEVER claimed** anywhere in ZenQua.
+
+---
+
+## 5. Phase 9 Live Cloud Staging Measurements (Railway Southeast Asia + Vercel Edge + Supabase `ap-southeast-1`)
+
+Measured live on **2026-12-12** over public HTTPS from Indonesia to **Railway Southeast Asia** (`https://zenqua-web-production.up.railway.app`, co-located with Supabase Staging `ap-southeast-1`) and **Vercel Edge** (`https://zenqua-app.vercel.app`):
+
+### 5.1 Live Cloud WAN Latency (`n = 10` per endpoint after 1 warmup, `70` total requests, `0%` errors)
+
+| Live Cloud Endpoint | `p50` | `p95` | `p99` | Avg Payload | Errors |
+|---|---:|---:|---:|---:|---:|
+| `GET https://zenqua-web-production.up.railway.app/api/v1/health` | `27.4 ms` | **`96.5 ms`** | `96.5 ms` | `198 B` | `0/10` |
+| `GET https://zenqua-web-production.up.railway.app/api/v1/health/ready` *(live PG 17.12 query)* | `26.7 ms` | **`49.1 ms`** | `49.1 ms` | `225 B` | `0/10` |
+| `GET https://zenqua-web-production.up.railway.app/api/v1/openapi.json` | `34.6 ms` | **`88.2 ms`** | `88.2 ms` | `28,087 B` | `0/10` |
+| `GET https://zenqua-web-production.up.railway.app/api/v1/me` *(fail-closed `401`)* | `23.2 ms` | **`34.5 ms`** | `34.5 ms` | `171 B` | `0/10` |
+| `GET https://zenqua-app.vercel.app/` *(Landing SSR HTML)* | `30.7 ms` | **`106.7 ms`** | `106.7 ms` | `19,096 B` | `0/10` |
+| `GET https://zenqua-app.vercel.app/auth/sign-in` | `33.1 ms` | **`39.2 ms`** | `39.2 ms` | `10,560 B` | `0/10` |
+| `GET https://zenqua-app.vercel.app/help` *(Screen 18)* | `29.2 ms` | **`38.1 ms`** | `38.1 ms` | `12,715 B` | `0/10` |
+
+*(Co-location impact: running Railway in `Southeast Asia` next to Supabase `ap-southeast-1` reduced `/api/v1/health/ready` WAN `p95` from `267.8 ms` host-to-SG in Phase 8 down to **`49.1 ms`**.)*
+
+### 5.2 Live Cloud Browser Core Web Vitals (Chrome DevTools Isolated Context on `https://zenqua-app.vercel.app`)
+
+- **Desktop `1440×900` Cold Load (`/`):** **TTFB `25.8 ms`** (`103.5 ms` from `navigationStart`), **FCP `288.0 ms`**, **LCP `288.0 ms`** (`<= 2,500 ms` target — PASS), **CLS `0.0000`** (`<= 0.1` target — PASS), **DOMContentLoaded `260.4 ms`**, **Load `294.1 ms`**, `transferSize = 6,064 B` over HTTP/2 (`h2`).
+- **DPR Clamping Proof on Mobile `3×` Display (`390×844`, `DEC-024`):** Underwater `<canvas>` backing buffer measured `585×2063` for `390×1376` CSS px -> exact **`1.5×` DPR cap enforced**.
+- **`Hemat Baterai` Toggle Proof:** Verified live toggle `data-water-mode="live"` <-> `"power-saver"` <-> `"live"`, canvas hidden & WebGL2 context released cleanly with **`0` console errors** and **`0` CSP/CORS violations** across `125` browser requests (`97 × 200`, `28 × 304`, `0 >= 400`).
+- **Unmeasured / Intentionally Omitted (`R-12`):** Server watt-hours (`kWh`), hardware embodied carbon (`CO2e`), physical mobile device GPU/battery drain, and household monetary water-bill savings (`Rp`) are **NOT measured** and therefore **NEVER claimed** anywhere in ZenQua.

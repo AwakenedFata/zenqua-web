@@ -1,7 +1,13 @@
 # ZenQua — Environment & Deployment Configuration Matrix
 
-**Baseline:** Phase 8 Release Candidate (`0.8.0-rc1`, 2026-12-12 — `DEC-010`, `DEC-013`, `DEC-015`, `DEC-018`, `DEC-020`, `DEC-021`, `DEC-025`)  
-**Companion Files:** [`infra/supabase/bootstrap-roles.sql`](../supabase/bootstrap-roles.sql) · [`infra/supabase/STAGING_RUNBOOK.md`](../supabase/STAGING_RUNBOOK.md) · [`scripts/verify-staging.mjs`](../../scripts/verify-staging.mjs) · [`apps/api/Dockerfile`](../../apps/api/Dockerfile) · [`infra/deployment/render.yaml`](render.yaml) · [`docs/RUNBOOK.md`](../../docs/RUNBOOK.md) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
+**Baseline:** Phase 9 Live Cloud Staging & Production Promotion Readiness (`0.8.0-rc1`, 2026-12-12 — `DEC-010`, `DEC-013`, `DEC-015`, `DEC-018`, `DEC-020`, `DEC-021`, `DEC-025`)  
+**Live Cloud Staging URLs (Verified 2026-12-12):**
+- **Web Staging (Vercel):** https://zenqua-app.vercel.app
+- **API Staging (Railway Southeast Asia):** https://zenqua-web-production.up.railway.app (`environment: "staging"`)
+- **GitHub Repository & CI:** https://github.com/AwakenedFata/zenqua-web (CI `4/4` green incl. `macos-latest` iOS `DEC-010`)
+- **Supabase Staging:** `zenqua-staging` (`lsoyzvlntetppmhchhyn`, `ap-southeast-1`, PG `17.12`, Data API disabled)
+
+**Companion Files:** [`infra/supabase/bootstrap-roles.sql`](../supabase/bootstrap-roles.sql) · [`infra/supabase/STAGING_RUNBOOK.md`](../supabase/STAGING_RUNBOOK.md) · [`scripts/verify-staging.mjs`](../../scripts/verify-staging.mjs) · [`apps/api/Dockerfile`](../../apps/api/Dockerfile) · [`railway.json`](../../railway.json) · [`apps/web/vercel.json`](../../apps/web/vercel.json) · [`infra/deployment/render.yaml`](render.yaml) · [`docs/RUNBOOK.md`](../../docs/RUNBOOK.md) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
 ---
 

@@ -1,7 +1,13 @@
 # ZenQua — Operational Runbook, Observability & Rollback Guide
 
-**Release Candidate Baseline:** `0.8.0-rc1` (Phase 8 — 2026-12-12)  
-**Companion Docs:** [`infra/supabase/STAGING_RUNBOOK.md`](../infra/supabase/STAGING_RUNBOOK.md) · [`infra/deployment/README.md`](../infra/deployment/README.md) · [`docs/SECURITY.md`](SECURITY.md) · [`docs/GREEN_COMPUTING.md`](GREEN_COMPUTING.md) · [`docs/TESTING.md`](TESTING.md)
+**Baseline:** Phase 9 Operational Readiness & Live Cloud Staging (`0.8.0-rc1`, 2026-12-12)  
+**Live Cloud Staging Endpoints (Verified):**
+- **Web (Vercel):** https://zenqua-app.vercel.app
+- **API (Railway Southeast Asia):** https://zenqua-web-production.up.railway.app
+- **Supabase Staging (`ap-southeast-1`):** `lsoyzvlntetppmhchhyn` (`PG 17.12`, Supavisor Session Pooler `5432`)
+- **Separate Production Infrastructure (`DEC-018`, `DEC-020`):** Pending user provisioning of separate Supabase Production project + verified Custom SMTP + dedicated Production Railway/Vercel projects (see Section 6 below).
+
+**Companion Docs:** [`infra/supabase/STAGING_RUNBOOK.md`](../infra/supabase/STAGING_RUNBOOK.md) · [`infra/deployment/README.md`](../infra/deployment/README.md) · [`docs/SECURITY.md`](SECURITY.md) · [`docs/GREEN_COMPUTING.md`](GREEN_COMPUTING.md) · [`docs/TESTING.md`](TESTING.md) · [`docs/USER_GUIDE.md`](USER_GUIDE.md) · [`docs/UAS_DEMO_SCRIPT.md`](UAS_DEMO_SCRIPT.md)
 
 ---
 
@@ -99,3 +105,15 @@ All backend logs emit single-line JSON via Pino (`apps/api/src/common/logging/lo
 | **All `/api/v1/*` return `401 Unauthorized`** | Legacy HS256 JWT enabled instead of asymmetric ES256/RS256 (Risk S-06) or mismatched `SUPABASE_JWT_ISSUER` | Open `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`; confirm `keys.length >= 1` (`ES256`/`RS256`/`EdDSA`); confirm `SUPABASE_JWT_ISSUER` has no trailing slash. |
 | **API DB connect fails (`self-signed certificate`)** | `node-postgres` treating `?sslmode=require` as `verify-full` against Supavisor CA (Risk S-09) | Append `?uselibpqcompat=true&sslmode=require` (or configure official Supabase Root CA + `sslmode=verify-full` for Production). |
 | **Groq `400 json_validate_failed` or `429`** | Model omitted a required JSON key or free-tier RPD/TPM limit hit | Check `groq_ai_call` logs for `errorCode`/`httpStatus`; gateway performs 1 bounded correction retry on `json_validate_failed`, 0 retries on `429`, and falls back deterministically to `Saran praktis (tanpa AI)`. |
+
+---
+
+## 6. Separate Production Promotion Gate (`DEC-018`, `DEC-020`, `DEC-021`)
+
+The UAS evaluation demo intentionally runs on dedicated **Staging** (`https://zenqua-app.vercel.app` + `https://zenqua-web-production.up.railway.app` + `zenqua-staging`, `DEC-021` Option A). Promoting ZenQua to a real public **Production** environment requires ALL items below before flipping `APP_ENV=production`:
+
+1. **Separate Supabase Production Project (`DEC-018`):** Create an independent Supabase Production project (zero shared users or data with Staging), run [`infra/supabase/bootstrap-roles.sql`](../infra/supabase/bootstrap-roles.sql) with brand-new random passwords for `zenqua_migrator` and `zenqua_app_runtime`, disable Data API (`PGRST002`), enable asymmetric `ES256` JWT Signing Keys, and enable managed Daily Backups / PITR.
+2. **Mandatory Custom SMTP (`DEC-020`):** Configure a verified transactional SMTP provider (Resend / Brevo) with verified SPF + DKIM + DMARC sender domain in Supabase Production Auth and enable email confirmation (no `[DEMO MODE — Email Not Sent]` fallback in Production).
+3. **Production TLS Verification (`Risk S-09`):** Supply the official Supabase Root CA bundle (`PGSSLROOTCERT` / `sslmode=verify-full`) instead of `uselibpqcompat=true&sslmode=require` on Production `DIRECT_URL` and `DATABASE_URL`.
+4. **Immutable Migration Promotion (ZERO Demo Seed):** Run `pnpm --filter @zenqua/api prisma:migrate:deploy` twice against Production `DIRECT_URL` (`zenqua_migrator`, port `5432`). **NEVER** run `prisma:seed` against Production (`APP_ENV=production` refuses with `exit 1`).
+5. **Dedicated Production Hosts & Monitoring:** Provision separate Railway Production (`APP_ENV=production`, `WEB_ORIGIN=https://<prod-web-domain>`) and Vercel Production (`NEXT_PUBLIC_APP_ENV=production`, `NEXT_PUBLIC_API_BASE_URL=https://<prod-api-domain>/api/v1`) services, attach external uptime monitoring on `/api/v1/health` and `/api/v1/health/ready` (60s interval), and execute Section 3 post-deploy smoke + `scripts/verify-staging.mjs --require-jwt` adapted to Production env before opening traffic.

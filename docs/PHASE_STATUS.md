@@ -1,8 +1,8 @@
 # ZenQua — Phase Status & Project Baseline Tracker
 
-**Last Updated:** 2026-12-12 (Phase 8 Live Supabase Staging + Release Candidate `0.8.0-rc1` Complete — Pending User Approval `APPROVE PHASE 8`)  
-**Active Phase:** Phase 8 — **COMPLETE (STAGING DB/AUTH/AI LIVE VERIFIED & RC PACKAGED — PENDING USER APPROVAL)** *(Stopped awaiting explicit `APPROVE PHASE 8`; Phase 9 NOT started)*  
-**Git Branch / Commit:** `main` (unborn — 0 commits; no remote configured)  
+**Last Updated:** 2026-12-12 (Phase 9 Live Cloud Staging Verification, UAS Evaluation Package & Production Promotion Readiness — Pending Final User Approval `APPROVE PHASE 9`)  
+**Active Phase:** Phase 9 — **COMPLETE (LIVE CLOUD STAGING + UAS DELIVERABLES VERIFIED; SEPARATE PRODUCTION INFRA PENDING USER PROVISIONING — AWAITING `APPROVE PHASE 9`)**  
+**Git Remote & Branch:** `origin` -> https://github.com/AwakenedFata/zenqua-web.git (`main`, GitHub Actions CI `4/4` green incl. `macos-latest` iOS `DEC-010`)  
 **Operative PRD:** [`docs/PRD.md`](PRD.md) *(takes precedence with approved ADRs over frozen [`ZenQua_PRD_Master_Prompt_Antigravity.md`](../ZenQua_PRD_Master_Prompt_Antigravity.md) where historical wording conflicts)*  
 **Skill Policy Reference:** [`SKILLS.md`](../SKILLS.md)
 
@@ -21,8 +21,9 @@
 | **Phase 5 User Acceptance** | **`APPROVED (2026-12-09)`** | Full 18-screen platform-adaptive Flutter Mobile app (iOS HIG fallback + Android M3 + Tablet + APK). |
 | **Phase 6B User Acceptance** | **`APPROVED (2026-12-09)`** | Server-side Groq AI Gateway (`openai/gpt-oss-20b`), Tirta AI chat, Screen 18 `Efisiensi & AI`, `44/44` OpenAPI/Postman sync. |
 | **Phase 7 User Acceptance** | **`APPROVED (2026-12-09)`** | Independent security/a11y/perf audits, 0 unmitigated Crit/High, Migration `0004`, `91.72%` V8 domain coverage, concurrent p95 benchmark, live Chrome CWV (`LCP 256 ms`/`184 ms`), identical-account Web vs. Mobile parity. |
-| **Phase 8 Deliverables Completion** | **`COMPLETE (LIVE STAGING DB/AUTH/AI + RC 0.8.0-rc1, 2026-12-12)`** | `DEC-021` approved (**Option A** — UAS demo exclusively on Staging, Production strictly clean); live **Supabase Staging** (`zenqua-staging`, `lsoyzvlntetppmhchhyn`, PostgreSQL `17.12`, Supavisor Session Pooler `5432`) bootstrapped, debugged & hardened across 3 real PG 17 findings (`S-03`, `S-08`, `S-09`, `S-10`: fixed `bootstrap-roles.sql`, `Migration 0002`, `STAGING_RUNBOOK.md`, and `scripts/verify-staging.mjs` `PGRST002`); Migrations `0001`–`0004` deployed + idempotency pass verified (`No pending migrations to apply`); **`node scripts/verify-staging.mjs --require-jwt` = `7 PASS, 0 FAIL, 0 SKIPPED`**; `APP_ENV=production` seed guard verified refusing (`exit 1`) and `APP_ENV=staging` seeded cleanly; live Staging E2E smoke suite passed (`health`/`readiness`, ES256 `/me`, **`5/5` live cross-household BOLA `403`**, onboarding/meters/14 readings/reset `422`, dashboard `p95 338.1 ms` over WAN, anomaly alert `750` vs `420 L/day`, CSV `14` rows, `[DEMO MODE]` invite create/revoke, **live Groq `TIRTA_CHAT` `201` `fallbackUsed: false` `1,233 ms` `986` tokens** after fixing `400 json_validate_failed` retry + system prompt); Next.js Web built against `apps/web/.env.local` (`22/22` routes) & Flutter `ZenQuaApiService` live Staging smoke PASS (`1/1`); Release Candidate packaging (`apps/api/Dockerfile`, `.dockerignore`, `infra/deployment/render.yaml`, `docs/RUNBOOK.md`, `0.8.0-rc1`) created; **`120/120` automated tests PASS** (`96` Node + `24` Flutter), `0` audit vulns, `0` secrets (`427` files). *(Honest disclosure: public cloud Staging URL deployment on Render/Vercel and GitHub `origin` push for `macos-latest` iOS CI `DEC-010` remain pending user cloud/GitHub provisioning.)* Report persisted in [`docs/reports/PHASE_8_REPORT.md`](reports/PHASE_8_REPORT.md). |
-| **Phase 8 User Acceptance** | **`PENDING USER APPROVAL`** | **Stopped at Phase 8 Gate awaiting explicit `APPROVE PHASE 8`** (or cloud Staging push once GitHub/Render/Vercel accounts are connected). *Phase 9 NOT started.* |
+| **Phase 8 User Acceptance** | **`APPROVED (2026-12-12)`** | Explicitly approved (`APPROVE PHASE 8, LANJUT PHASE 9`, 2026-12-12). Live Supabase Staging (`zenqua-staging`, PG `17.12`), Groq live, GitHub `origin` CI `4/4` green (incl. `macos-latest` iOS `DEC-010`), Railway Staging API (`https://zenqua-web-production.up.railway.app`), and Vercel Staging Web (`https://zenqua-app.vercel.app`) verified. |
+| **Phase 9 Deliverables Completion** | **`COMPLETE (UAS EVALUATION & LIVE CLOUD STAGING VERIFIED; SEPARATE PRODUCTION INFRA PENDING — 2026-12-12)`** | Verified live public cloud Staging stack end-to-end: Railway API (`/health` `p95 96.5 ms`, `/health/ready` live PG `17.12` **`p95 49.1 ms`**, strict CORS allowlist rejecting evil origins), Vercel Web (`TTFB 25.8 ms`, **`LCP 288.0 ms`**, **`CLS 0`**, `1.5×` DPR cap on `3×` display, `0` console/CSP/CORS errors across `125` requests, `Hemat Baterai` toggle live), fixed & re-verified mobile `390×844` landing navbar overlap (`6eee3ac`), verified Supabase Staging security catalog (`verify-staging.mjs` `5/5` DB/Data-API/JWKS checks PASS; expired JWT rejected cleanly), delivered complete UAS evaluation package ([`docs/USER_GUIDE.md`](USER_GUIDE.md), [`docs/UAS_TECHNICAL_REPORT.md`](UAS_TECHNICAL_REPORT.md), [`docs/UAS_DEMO_SCRIPT.md`](UAS_DEMO_SCRIPT.md)), updated [`docs/GREEN_COMPUTING.md`](GREEN_COMPUTING.md), [`docs/RUNBOOK.md`](RUNBOOK.md) (incl. Section 6 Production Promotion Gate), [`infra/deployment/README.md`](../infra/deployment/README.md), [`docs/DECISIONS.md`](DECISIONS.md), [`docs/platform-parity.md`](platform-parity.md), and [`README.md`](../README.md). *(Honest disclosure: separate Production Supabase project `DEC-018` + Custom SMTP `DEC-020` remain unprovisioned by user; UAS demo runs exclusively on Staging per approved `DEC-021` Option A.)* Report persisted in [`docs/reports/PHASE_9_REPORT.md`](reports/PHASE_9_REPORT.md). |
+| **Phase 9 User Acceptance** | **`PENDING USER APPROVAL`** | **Stopped at Final Phase 9 Gate awaiting explicit `APPROVE PHASE 9`.** |
 
 ---
 
@@ -41,36 +42,37 @@
 | **Phase 5** | Mobile Application (Flutter) | **APPROVED** | **APPROVED (2026-12-09)** | [`docs/reports/PHASE_5_REPORT.md`](reports/PHASE_5_REPORT.md) |
 | **Phase 6B** | Groq AI Gateway, Tirta AI Chat & Sustainable AI *(`DEC-025`)* | **APPROVED** | **APPROVED (2026-12-09)** | [`docs/reports/PHASE_6B_REPORT.md`](reports/PHASE_6B_REPORT.md) |
 | **Phase 7** | Full QA, Security, Performance & Cross-Platform Parity | **APPROVED** | **APPROVED (2026-12-09)** | [`docs/reports/PHASE_7_REPORT.md`](reports/PHASE_7_REPORT.md) |
-| **Phase 8** | Staging Deployment & Release Candidate | **COMPLETE — PENDING USER APPROVAL** | **Awaiting `APPROVE PHASE 8`** | [`docs/reports/PHASE_8_REPORT.md`](reports/PHASE_8_REPORT.md) |
-| **Phase 9** | Production Launch, Monitoring & UAS Evaluation | BLOCKED *(Awaiting `APPROVE PHASE 8` & Production Services)* | — | — |
+| **Phase 8** | Staging Deployment & Release Candidate | **APPROVED** | **APPROVED (2026-12-12)** | [`docs/reports/PHASE_8_REPORT.md`](reports/PHASE_8_REPORT.md) |
+| **Phase 9** | Production Launch, Monitoring & UAS Evaluation | **COMPLETE — PENDING USER APPROVAL** | **Awaiting `APPROVE PHASE 9`** | [`docs/reports/PHASE_9_REPORT.md`](reports/PHASE_9_REPORT.md) |
 
 ---
 
-## 3. Verified Repository Inventory (Actual Files on Disk — Phase 8 Complete)
+## 3. Verified Repository Inventory (Actual Files on Disk — Phase 9 Complete)
 
 ```text
 d:\smart-water-conservation\
-├── .git/                                      # Initialized Git repo (main, 0 commits, no remote)
-├── .github/workflows/ci.yml                   # Parallel CI gates (secrets, Node+Postgres+Groups A-D, Android, macOS iOS)
+├── .git/                                      # Connected to origin https://github.com/AwakenedFata/zenqua-web.git (main)
+├── .github/workflows/ci.yml                   # Verified 4/4 GREEN CI (Secrets, Node+Postgres FORCE RLS, Android, macOS iOS)
 ├── .agent/skills/impeccable/                  # Verified project-scoped Impeccable v4.13.2
 ├── .agents/hooks.json                         # Impeccable hook configuration
 ├── .impeccable/                               # design.json sidecar & Phase 1 critique snapshot
 ├── .gitignore / .dockerignore                 # Strict secret (.env*) & container build exclusions
 ├── .npmrc                                     # Supply-chain hardening (ignore-scripts=true)
 ├── .env.example                               # Placeholder-only 4-environment config template (zero secrets)
+├── railway.json                               # Railway Dockerfile & /api/v1/health configuration
 ├── .editorconfig / .prettierrc.json / .prettierignore / eslint.config.mjs
 ├── package.json / pnpm-workspace.yaml / pnpm-lock.yaml
-├── README.md                                  # Clean-clone setup guide
+├── README.md                                  # Clean-clone setup guide + Live Staging URLs + Doc index
 ├── AGENTS.md / SKILLS.md / PRODUCT.md / DESIGN.md
 ├── ZenQua_PRD_Master_Prompt_Antigravity.md    # Frozen original input specification (untouched, 68,576 B)
 ├── underwater.avif                            # User-provided underwater reference (untouched, 19,396 B)
 ├── scripts/
-│   ├── check-secrets.mjs                      # Workspace secret & .env hygiene scanner (427 files scanned, 0 findings)
-│   └── verify-staging.mjs                     # Live Supabase Staging verifier (7/7 PASS live on zenqua-staging)
+│   ├── check-secrets.mjs                      # Workspace secret & .env hygiene scanner (432+ files scanned, 0 findings)
+│   └── verify-staging.mjs                     # Live Supabase Staging verifier (Group C1-C3, PGRST002, ES256 JWKS, /me)
 ├── apps/
-│   ├── api/                                   # NestJS 12 ESM + Fastify 5 + Prisma 7.10.1 (0.8.0-rc1, Dockerfile, 13 tables, Migrations 0001..0004 verified on PG 16 & Supabase PG 17.12, 44 endpoints, 78 tests)
-│   ├── web/                                   # Next.js 16.5.1 App Router + React 19 (18 screens, 20 route metadata layouts, strict CSP, apps/web/.env.local verified build, 11 tests)
-│   └── mobile/                                # Flutter 3.47.2 / Dart 3.13.2 (18 screens, 24 tests PASS, live Staging smoke PASS, app-debug.apk 230.82 MB)
+│   ├── api/                                   # NestJS 12 ESM + Fastify 5 + Prisma 7.10.1 (live on Railway Southeast Asia)
+│   ├── web/                                   # Next.js 16.5.1 App Router + React 19 (live on Vercel + vercel.json)
+│   └── mobile/                                # Flutter 3.47.2 / Dart 3.13.2 (24/24 tests, Android APK, macOS iOS CI PASS)
 ├── packages/
 │   ├── config/                                # Shared strict TypeScript & ESLint configs (@zenqua/config)
 │   ├── copy-catalog/                          # Single authoritative Bahasa Indonesia glossary (@zenqua/copy-catalog)
@@ -79,53 +81,42 @@ d:\smart-water-conservation\
 ├── infra/
 │   ├── docker/                                # docker-compose.yml (Postgres 16 port 5433 + Mailpit) & 01-init-roles.sql
 │   ├── supabase/                              # bootstrap-roles.sql (PG 17 hardened) & STAGING_RUNBOOK.md (Risks S-01..S-10)
-│   └── deployment/                            # README.md (4-env matrix) & render.yaml (declarative Staging API blueprint)
+│   └── deployment/                            # README.md (live URLs + 4-env matrix) & render.yaml
 └── docs/
     ├── PRD.md / DECISIONS.md / PHASE_STATUS.md / ARCHITECTURE.md / SECURITY.md / RUNBOOK.md / API.md / TESTING.md / GREEN_COMPUTING.md / platform-parity.md
+    ├── USER_GUIDE.md / UAS_TECHNICAL_REPORT.md / UAS_DEMO_SCRIPT.md  # Phase 9 UAS Evaluation & User Documentation
     ├── ADR/                                   # ADR-001..ADR-005
     ├── api/                                   # zenqua-v1.postman_collection.json (44/44 endpoints)
     ├── design/                                # REFERENCES.md, tokens.json, UX_ARCHITECTURE.md, UX_COPY_GUIDELINES.md, preview/
-    └── reports/                               # PHASE_0_REPORT.md .. PHASE_8_REPORT.md (incl. 6A & 6B)
+    └── reports/                               # PHASE_0_REPORT.md .. PHASE_9_REPORT.md (incl. 6A & 6B)
 ```
 
 ---
 
-## 4. Verified Environment & Compatibility Snapshot
+## 4. Verified Cloud & External Services Matrix (`DEC-011`, `DEC-018`, `DEC-020`, `DEC-021`)
 
-| Component | Status | Verified Details |
-|---|---|---|
-| **Host OS & Disk** | Available (Watch `C:` disk) | Windows 11 Home (`10.0.26300`), PowerShell `5.1`; `C:` `7.38 GB` free, `D:` `35.52 GB` free |
-| **Node.js / pnpm / Prisma** | Verified | Node `v24.11.1`, pnpm `9.15.4`, Prisma `7.10.1` GA (`@prisma/adapter-pg`, `pg.Pool`) |
-| **Supabase Staging (`DEC-018`)** | **LIVE VERIFIED (Phase 8)** | Project `zenqua-staging` (`lsoyzvlntetppmhchhyn`), PostgreSQL `17.12`, Supavisor Session Pooler `aws-0-ap-southeast-1.pooler.supabase.com:5432`, `GoTrue v2.199.0` (`ES256` JWKS), Data API disabled (`HTTP 503 PGRST002` + `GROUP_C3` `0` grants), Migrations `0001`–`0004` deployed & idempotent, `verify-staging.mjs --require-jwt` **`7/7 PASS`** |
-| **Groq AI (`DEC-004`)** | **LIVE VERIFIED (Phase 6B & 8)** | Live `openai/gpt-oss-20b` (`TIRTA_CHAT` `201`, `fallbackUsed: false`, `1,233 ms`, `823` prompt + `163` completion tokens, persisted to Supabase Staging) |
-| **Flutter / Android / iOS** | Verified locally (iOS via CI) | Flutter `3.47.2` / Dart `3.13.2`; `flutter analyze` `0`, `flutter test` `24/24` PASS, live Staging smoke `1/1` PASS; `macos-latest` iOS CI configured (`DEC-010`, awaiting GitHub remote) |
-| **Docker Desktop** | Verified | Docker `29.4.1`, local `zenqua-postgres` (`postgres:16-alpine`, port `5433`) used strictly for isolated `zenqua_test` regression runs |
-
----
-
-## 5. External Services & Provisioning Tracker (`DEC-011`, `DEC-018`, `DEC-020`, `DEC-021`)
-
-| Service | Required From | Current Status | Notes |
+| Service | Target Role | Current Status | Verified Evidence |
 |---|---|---|---|
-| **Supabase Staging Project (`zenqua-staging`)** | Phase 8 | **PROVISIONED & LIVE VERIFIED** | `7/7 PASS` (`verify-staging.mjs --require-jwt`), Migrations `0001`–`0004`, UAS demo seed active (`DEC-021` Option A) |
-| **Groq API (`openai/gpt-oss-20b`)** | Phase 6B–9 | **PROVISIONED & LIVE VERIFIED** | Verified live end-to-end with Supabase Staging (`fallbackUsed: false`) |
-| **GitHub Remote Repository (`origin`)** | Phase 8 (CI + `DEC-010` iOS) | **Missing** | Needed to push repository & trigger GitHub Actions (`node-quality`, `flutter-android`, `macos-latest` `flutter-ios`) |
-| **Cloud Staging Hosting (Render API + Vercel Web)** | Phase 8 (Public Cloud URLs) | **Blueprints Ready — Accounts Pending** | `apps/api/Dockerfile`, `infra/deployment/render.yaml`, and `infra/deployment/README.md` ready for instant cloud attach |
-| **Supabase Production Project (`DEC-018`)** | Phase 9 | **Not Yet Provisioned** | Must remain 100% separate from Staging with zero demo seed rows (`DEC-021` Option A) |
-| **Custom SMTP Provider (`DEC-020`)** | Phase 9 (Mandatory Production) | **Pending Domain/Account** | Staging runs cleanly with `SMTP_CONFIGURED=false` (`[DEMO MODE — Email Not Sent]`); Production mandates Resend/Brevo + SPF/DKIM |
+| **GitHub Repository & CI (`DEC-010`)** | Source + 4-job CI | **PROVISIONED & VERIFIED** | https://github.com/AwakenedFata/zenqua-web — Run `48952181102` `4/4` GREEN incl. `macos-latest` `flutter build ios --no-codesign` |
+| **Supabase Staging (`DEC-018`, `DEC-021`)** | Staging DB/Auth + UAS Demo | **PROVISIONED & LIVE VERIFIED** | `zenqua-staging` (`lsoyzvlntetppmhchhyn`, PG `17.12`, `ap-southeast-1`), Data API disabled (`PGRST002`), `FORCE RLS` `13/13`, `ES256` JWKS |
+| **Railway Staging API (`Southeast Asia`)** | Public Staging Backend | **PROVISIONED & LIVE VERIFIED** | https://zenqua-web-production.up.railway.app — `/health` `p95 96.5 ms`, `/health/ready` `database: "up"` `p95 49.1 ms`, strict CORS allowlist |
+| **Vercel Staging Web** | Public Staging Frontend | **PROVISIONED & LIVE VERIFIED** | https://zenqua-app.vercel.app — `TTFB 25.8 ms`, `LCP 288.0 ms`, `CLS 0`, strict CSP/HSTS/XFO/nosniff, `0` console/CSP/CORS errors |
+| **Groq AI (`openai/gpt-oss-20b`)** | Server-side Tirta AI | **PROVISIONED & LIVE VERIFIED** | `TIRTA_CHAT` `201`, `fallbackUsed: false`, `1,233 ms`, `986` tokens; deterministic fallback verified |
+| **Supabase Production (`DEC-018`)** | Dedicated Production DB/Auth | **NOT YET PROVISIONED** | Required before promoting `APP_ENV=production` (`docs/RUNBOOK.md` §6); kept 100% separate from Staging demo data (`DEC-021` Option A) |
+| **Custom SMTP (`DEC-020`)** | Production Transactional Email | **NOT YET PROVISIONED** | Staging runs cleanly with `[DEMO MODE — Email Not Sent]`; Production requires Resend/Brevo + verified SPF/DKIM |
 
 ---
 
-## 6. Phase 8 Gate Checklist (`COMPLETE — PENDING USER APPROVAL`)
+## 5. Phase 9 Gate Checklist (`COMPLETE — PENDING USER APPROVAL`)
 
-- [x] `DEC-021` explicitly approved by user (**Option A** — dedicated Staging for UAS demo, Production strictly clean) and recorded in [`docs/DECISIONS.md`](DECISIONS.md)
-- [x] Real Supabase Staging PostgreSQL 17.12 findings discovered, fixed, and documented (`S-03`, `S-08`, `S-09`, `S-10`): [`infra/supabase/bootstrap-roles.sql`](../infra/supabase/bootstrap-roles.sql), `Migration 0002`, [`scripts/verify-staging.mjs`](../scripts/verify-staging.mjs), and [`infra/supabase/STAGING_RUNBOOK.md`](../infra/supabase/STAGING_RUNBOOK.md)
-- [x] All 4 Prisma 7 migrations (`0001`–`0004`) deployed via `DIRECT_URL` (`zenqua_migrator`, port `5432`) to live Supabase Staging + second pass confirmed idempotency (`No pending migrations to apply`)
-- [x] **`node scripts/verify-staging.mjs --require-jwt`** executed live against Supabase Staging + compiled NestJS API -> **`7 PASS, 0 FAIL, 0 SKIPPED`**
-- [x] Production demo-seed refusal guard verified (`APP_ENV=production` -> `REFUSED`, `exit 1`) and Staging UAS demo data seeded cleanly (`APP_ENV=staging`)
-- [x] Full live end-to-end Staging smoke suite passed against **Supabase Staging + live Groq (`openai/gpt-oss-20b`)**: health/readiness, ES256 `/me`, `5/5` live cross-household BOLA `403`, household/meters/14 readings/reset `422`, dashboard `p95 338.1 ms` WAN, anomaly alert (`750` vs `420 L/day`), CSV `14` rows, `[DEMO MODE]` invite create/revoke, live `TIRTA_CHAT` (`201`, `fallbackUsed: false`, `1,233 ms`, `986` tokens), structured Pino log correlation, Next.js Web build against `apps/web/.env.local` (`22/22` routes), and Flutter `ZenQuaApiService` live Staging smoke (`1/1 PASS`)
-- [x] Groq `HTTP 400 json_validate_failed` bounded 1-retry recovery + explicit JSON property prompt + `httpStatus`/`errorCode` observability implemented and covered by unit test (`7/7` in `groq-gateway.service.test.ts`)
-- [x] Release Candidate `0.8.0-rc1` container & operational artifacts delivered: [`apps/api/Dockerfile`](../apps/api/Dockerfile), [`.dockerignore`](../.dockerignore), [`infra/deployment/render.yaml`](../infra/deployment/render.yaml), [`infra/deployment/README.md`](../infra/deployment/README.md), [`docs/RUNBOOK.md`](RUNBOOK.md)
-- [x] Full monorepo regression suite passed after all Phase 8 edits: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (`96/96`), `pnpm audit:deps` (`0`), `check-secrets.mjs` (`0/427`), `flutter analyze` (`0`), `flutter test` (`24/24`) — **`120/120` automated tests PASS**
-- [x] Phase 8 Report persisted in [`docs/reports/PHASE_8_REPORT.md`](reports/PHASE_8_REPORT.md) with honest disclosure of remaining external cloud/GitHub items
-- [ ] **Explicit user approval (`APPROVE PHASE 8`)** — *Phase 9 MUST NOT start until approved*
+- [x] Phase 8 formally recorded as `APPROVED` (`docs/reports/PHASE_8_REPORT.md` Addendum + `docs/PHASE_STATUS.md`)
+- [x] Live public cloud Staging verified end-to-end on **Railway (`https://zenqua-web-production.up.railway.app`)** and **Vercel (`https://zenqua-app.vercel.app`)**: security headers (CSP/HSTS/XFO/nosniff), strict CORS allowlist (+ negative evil-origin test), `70`-request live cloud WAN latency (`0%` errors, `/health/ready` `p95 49.1 ms`), Supabase Staging `verify-staging.mjs` catalog/Data-API/JWKS verification, and live Chrome DevTools CWV (`LCP 288.0 ms`, `CLS 0`, `0` console/CSP/CORS errors across `125` requests)
+- [x] Mobile `390×844` landing navbar overlap detected during live Vercel Chrome inspection, fixed cleanly (`6eee3ac`), deployed to Vercel, and re-verified live
+- [x] Complete Bahasa Indonesia User Guide authored ([`docs/USER_GUIDE.md`](USER_GUIDE.md))
+- [x] Academic Green Computing & Sustainable AI Technical Report authored ([`docs/UAS_TECHNICAL_REPORT.md`](UAS_TECHNICAL_REPORT.md))
+- [x] Time-boxed Live UAS Presentation & Demo Script authored ([`docs/UAS_DEMO_SCRIPT.md`](UAS_DEMO_SCRIPT.md))
+- [x] Operational & baseline docs synchronized ([`docs/GREEN_COMPUTING.md`](GREEN_COMPUTING.md), [`docs/RUNBOOK.md`](RUNBOOK.md) incl. §6 Production Promotion Gate, [`infra/deployment/README.md`](../infra/deployment/README.md), [`docs/DECISIONS.md`](DECISIONS.md), [`docs/platform-parity.md`](platform-parity.md), [`README.md`](../README.md))
+- [x] Honest, non-fabricated disclosure of separate Production infrastructure (`DEC-018` Supabase Production + `DEC-020` Custom SMTP) vs. verified public Staging UAS deployment (`DEC-021` Option A)
+- [x] Final quality, security, link-integrity, secret hygiene, dependency audit, and regression checks executed and passing
+- [x] Final Phase 9 Report persisted in [`docs/reports/PHASE_9_REPORT.md`](reports/PHASE_9_REPORT.md)
+- [ ] **Explicit final user approval (`APPROVE PHASE 9`)**

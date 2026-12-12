@@ -188,3 +188,14 @@ Because your `.env` and `apps/web/.env.local` are already configured for **`zenq
 ## N. Phase Gate Pause
 
 All ephemeral local API and Docker tasks have been stopped cleanly. **Stopped at Phase 8 Gate.** Do NOT proceed to Phase 9 until you reply with **`APPROVE PHASE 8`** (or **`REVISE PHASE 8`** / **`BLOCK PHASE 8`**).
+
+---
+
+## Addendum — Phase 8 Approval & Post-Gate Cloud Staging Completion (2026-12-12)
+
+- **User Gate Decision:** **`APPROVE PHASE 8`** explicitly granted on 2026-12-12 (`APPROVE PHASE 8, LANJUT PHASE 9`).
+- **Previously Pending External Cloud Items Completed & Verified Prior to Phase 9:**
+  1. **GitHub Remote & CI (`DEC-010`):** Linked `origin` -> https://github.com/AwakenedFata/zenqua-web.git (`main`), pushed atomic history, and verified GitHub Actions CI Run `48952181102` **4/4 GREEN** (`Secret & Env Hygiene`, `Node Monorepo + PostgreSQL FORCE RLS`, `Flutter Android Debug APK`, and **`macos-latest` `flutter build ios --no-codesign`**).
+  2. **Railway Cloud Staging API (`Southeast Asia`):** Deployed via [`apps/api/Dockerfile`](../../apps/api/Dockerfile) + [`railway.json`](../../railway.json) at https://zenqua-web-production.up.railway.app (`environment: "staging"`, `/api/v1/health` `200`, `/api/v1/health/ready` `200` `database: "up"`, `/api/v1/openapi.json` `200`, `/api/v1/me` `401` fail-closed, strict CORS allowlist echoing only `https://zenqua-app.vercel.app` and rejecting `https://evil.example.com`).
+  3. **Vercel Cloud Staging Web:** Deployed via `Root Directory = apps/web` + [`apps/web/vercel.json`](../../apps/web/vercel.json) at https://zenqua-app.vercel.app (`200 OK`, strict `Content-Security-Policy` locked to Railway + Supabase Staging origins, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, zero `X-Powered-By`).
+  4. **Monorepo Build Hardening (`9c68260`):** Declared explicit package-local `typescript@5.9.3`, `eslint@9.39.5`, `vitest@5.1.2` (`devDependencies`) in `packages/api-contract`, `packages/design-tokens`, and `apps/api` (`+@types/node`) and hardened `apps/api/Dockerfile` `builder` stage (`ENV NODE_ENV=development`, `--prod=false`, fail-fast `tsc` assertions) so clean Alpine/Vercel builds never rely on host global `tsc`.
