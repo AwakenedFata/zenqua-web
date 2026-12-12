@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZenQua: Pantau dan Hemat Air Rumah Tangga</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230F766E'%3E%3Cpath d='M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="preview-bar no-print">
+    <div class="preview-bar-inner">
+      <a class="brand-lockup" href="#web-landing">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3z"/>
+          </svg>
+        </span>
+        <span>ZenQua</span>
+      </a>
+      <nav class="preview-nav" aria-label="Menu bagian tampilan">
+        <a href="#web-landing">Halaman Depan</a>
+        <a href="#web-dashboard">Beranda</a>
+        <a href="#web-reading">Catat Meteran</a>
+        <a href="#web-report">Laporan</a>
+        <a href="#web-ai">Tirta AI</a>
+        <a href="#web-invites">Anggota</a>
+        <a href="#mobile-native">Tampilan Ponsel</a>
+        <button type="button" class="power-toggle-light" data-power-toggle aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span data-power-label>Hemat Baterai</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ================================================================ -->
+    <!-- HALAMAN DEPAN (LAYAR 1): BAWAH AIR REALISTIS + LIQUID GLASS      -->
+    <!-- ================================================================ -->
+    <section id="web-landing" class="underwater-hero no-print" aria-labelledby="h-landing">
+      <canvas id="underwater-canvas" class="underwater-canvas" aria-hidden="true"></canvas>
+      <div class="underwater-inner">
+        <div class="glass-nav-pill" role="navigation" aria-label="Navigasi utama ZenQua">
+          <a class="glass-brand" href="#web-landing">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.7C12 2.7 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.3-6-11.3z"/>
+              </svg>
+            </span>
+            <span>ZenQua</span>
+          </a>
+          <div class="glass-nav-actions">
+            <a class="glass-link glass-link-desktop" href="#web-dashboard">Cara Kerja</a>
+            <a class="glass-link glass-link-desktop" href="#web-report">Laporan</a>
+            <a class="glass-link glass-link-desktop" href="#mobile-native">Aplikasi Ponsel</a>
+            <button type="button" class="glass-btn" data-power-toggle aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span data-power-label>Hemat Baterai</span>
+            </button>
+            <a class="glass-btn" href="#web-dashboard">Masuk</a>
+          </div>
+        </div>
+
+        <div class="underwater-copy">
+          <h1 id="h-landing">Pantau dan hemat air rumah tangga, cukup dari angka meteran.</h1>
+          <p id="hero-water-hint">Gerakkan kursor atau sentuh air untuk melihat riak cahaya alami. Tanpa alat tambahan, catat angka meteran secara berkala untuk memahami kebiasaan air keluarga dan menemukan lonjakan pemakaian lebih awal.</p>
+          <div class="hero-cta-row">
+            <a class="glass-cta-primary" href="#web-dashboard">Mulai Gratis</a>
+            <a class="glass-btn" href="#web-reading">Lihat Cara Catat Meteran</a>
+          </div>
+        </div>
+
+        <div class="hero-status-bar" role="status" aria-live="polite">
+          <span><strong>Suasana Air:</strong> <span id="shader-status-text">Menyiapkan tampilan air...</span></span>
+          <span>Data di bawah memakai tampilan terang yang nyaman dibaca</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-shell">
+      <div id="top" class="intro-banner">
+        <div>
+          <h2>Contoh Tampilan Harian ZenQua</h2>
+          <p>Seluruh angka pada halaman ini adalah <strong>Data contoh</strong> untuk meninjau tampilan web dan ponsel. Tombol <strong>Hemat Baterai</strong> dan <strong>Cetak / Simpan PDF</strong> dapat langsung Anda coba.</p>
+        </div>
+        <span class="badge badge-info">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+          Data contoh
+        </span>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 1: BERANDA RUMAH TANGGA (LAYAR 6)                         -->
+      <!-- ================================================================ -->
+      <section id="web-dashboard" class="section-block" aria-labelledby="h-web-dash">
+        <div class="section-head">
+          <h2 id="h-web-dash">Beranda Pemakaian Air</h2>
+          <p>Ringkasan pemakaian keluarga, target harian, perkiraan bulan ini, dan status pemantauan setiap meteran.</p>
+        </div>
+
+        <div class="web-stage">
+          <aside class="web-sidebar" aria-label="Menu aplikasi web">
+            <details class="mobile-drawer-toggle">
+              <summary>
+                <span>Menu: Rumah Keluarga Sari</span>
+                <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              <ul class="side-menu">
+                <li><a href="#web-dashboard" aria-current="page">Beranda</a></li>
+                <li><a href="#web-reading">Meteran &amp; Catatan</a></li>
+                <li><a href="#web-report">Laporan</a></li>
+                <li><a href="#web-ai">Tirta AI</a></li>
+                <li><a href="#web-invites">Rumah &amp; Anggota</a></li>
+              </ul>
+            </details>
+
+            <div class="web-sidebar-desktop">
+              <div class="household-chip">
+                <strong>Rumah Keluarga Sari</strong>
+                <span>WIB · Pemilik Rumah</span>
+              </div>
+              <ul class="side-menu">
+                <li>
+                  <a href="#web-dashboard" aria-current="page">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Beranda
+                  </a>
+                </li>
+                <li>
+                  <a href="#web-reading">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
+                    Meteran &amp; Catatan
+                  </a>
+                </li>
+                <li>
+                  <a href="#web-report">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+                    Laporan
+                  </a>
+                </li>
+                <li>
+                  <a href="#web-ai">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"/></svg>
+                    Tirta AI
+                  </a>
+                </li>
+                <li>
+                  <a href="#web-invites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                    Rumah &amp; Anggota
+                  </a>
+                </li>
+                <li>
+                  <a href="#web-report">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+                    Bantuan &amp; Privasi
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="side-footer web-sidebar-desktop">
+              Total rumah hanya menghitung 1 meteran utama. Meteran Taman dipantau terpisah agar tidak dihitung dua kali.
+            </div>
+          </aside>
+
+          <div class="web-main">
+            <div class="workspace-header">
+              <div>
+                <h3>Ringkasan Air Rumah (14 Hari Terakhir)</h3>
+                <p class="workspace-meta tabular">Terakhir dicatat: 7 Des 2026, 07:15 WIB · 24 Nov – 7 Des 2026</p>
+              </div>
+              <div class="workspace-actions">
+                <a class="btn btn-primary" href="#web-reading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Catat Meteran
+                </a>
+              </div>
+            </div>
+
+            <div class="callout callout-warning" role="status">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+              <div>
+                <span class="callout-title">Pemakaian Lebih Tinggi dari Biasanya pada Meteran Utama PDAM</span>
+                Pada 6–7 Des, pemakaian mencapai <strong class="tabular">740 L/hari</strong> dibanding kebiasaan normal <strong class="tabular">410 L/hari</strong>. Ini adalah <strong>pemakaian tidak biasa (kemungkinan anomali)</strong>, bukan pasti pipa bocor. Periksa keran, tangki toilet, atau aktivitas rumah tangga pada tanggal tersebut.
+                <details class="disclosure">
+                  <summary>
+                    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    Lihat rincian perbandingannya
+                  </summary>
+                  <dl class="evidence-grid tabular">
+                    <div><dt>Meteran yang dicatat</dt><dd>Meteran Utama PDAM</dd></div>
+                    <div><dt>Kebiasaan normal rumah</dt><dd>410 L/hari (dari 9 catatan)</dd></div>
+                    <div><dt>Pemakaian 6–7 Des</dt><dd>740 L/hari (+80,5% dari biasa)</dd></div>
+                    <div><dt>Kenapa muncul peringatan</dt><dd>Lebih dari 1,5 kali kebiasaan normal</dd></div>
+                  </dl>
+                </details>
+              </div>
+            </div>
+
+            <div class="dash-grid">
+              <article class="panel">
+                <div class="kpi-strip">
+                  <div>
+                    <span class="kpi-label">Total 14 Hari</span>
+                    <div class="kpi-value tabular">6.180 <span class="kpi-unit">L</span></div>
+                    <div class="kpi-sub tabular">Setara 6,180 m³</div>
+                  </div>
+                  <div>
+                    <span class="kpi-label">Rata-rata Harian</span>
+                    <div class="kpi-value tabular">441 <span class="kpi-unit">L/hari</span></div>
+                    <div class="kpi-sub">
+                      <span class="badge badge-success">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                        Sesuai Target
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="kpi-label">Target Harian</span>
+                    <div class="kpi-value tabular">450 <span class="kpi-unit">L/hari</span></div>
+                    <div class="kpi-sub tabular">Berlaku sejak 1 Des 2026</div>
+                  </div>
+                </div>
+
+                <div class="panel-header">
+                  <h4>Grafik 7 Catatan Terbaru</h4>
+                  <span class="badge badge-info">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+                    Catatan Langsung &amp; Perkiraan
+                  </span>
+                </div>
+
+                <div class="chart-scroll">
+                  <svg class="svg-chart" viewBox="0 0 640 236" role="img" aria-labelledby="chart-title chart-desc">
+                    <title id="chart-title">Grafik 7 Catatan Pemakaian Air Terbaru</title>
+                    <desc id="chart-desc">Lima catatan langsung di bawah target 450 liter per hari (28 November 390 liter, 29 November 420 liter, 30 November 405 liter, 4 Desember 410 liter, 5 sampai 6 Desember 435 liter), satu perkiraan rata-rata 3 hari pada 1 sampai 3 Desember sebesar 430 liter per hari, dan satu pemakaian lebih tinggi dari biasanya pada 6 sampai 7 Desember sebesar 740 liter per hari.</desc>
+                    <defs>
+                      <pattern id="zenqua-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <rect width="8" height="8" fill="#DCE7EE"/>
+                        <line x1="0" y1="0" x2="0" y2="8" stroke="#3B6E8C" stroke-width="3.5"/>
+                      </pattern>
+                    </defs>
+                    <line x1="16" y1="194" x2="566" y2="194" stroke="#DDE6E1" stroke-width="1"/>
+                    <line x1="16" y1="144" x2="566" y2="144" stroke="#DDE6E1" stroke-width="1"/>
+                    <line x1="16" y1="94" x2="566" y2="94" stroke="#DDE6E1" stroke-width="1"/>
+                    <line x1="16" y1="44" x2="566" y2="44" stroke="#DDE6E1" stroke-width="1"/>
+                    <text x="574" y="198" font-size="12" fill="#4B5C58" class="tabular">0 L</text>
+                    <text x="574" y="148" font-size="12" fill="#4B5C58" class="tabular">250 L</text>
+                    <text x="574" y="98" font-size="12" fill="#4B5C58" class="tabular">500 L</text>
+                    <text x="574" y="48" font-size="12" fill="#4B5C58" class="tabular">750 L</text>
+
+                    <path d="M28,194 V120 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#0F766E"/>
+                    <path d="M96,194 V114 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#0F766E"/>
+                    <path d="M164,194 V117 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#0F766E"/>
+                    <path d="M232,194 V112 a4,4 0 0 1 4,-4 h64 a4,4 0 0 1 4,4 V194 Z" fill="url(#zenqua-hatch)" stroke="#3B6E8C" stroke-width="1.2"/>
+                    <text x="268" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="#1F5693">Perkiraan</text>
+                    <path d="M332,194 V116 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#0F766E"/>
+                    <path d="M400,194 V111 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#0F766E"/>
+                    <path d="M468,194 V50 a4,4 0 0 1 4,-4 h32 a4,4 0 0 1 4,4 V194 Z" fill="#B33630"/>
+                    <circle cx="488" cy="34" r="5" fill="#B33630"/>
+                    <text x="488" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#B33630" class="tabular">740 L/hari</text>
+
+                    <line x1="16" y1="104" x2="566" y2="104" stroke="#123B3A" stroke-width="1.6" stroke-dasharray="6 4"/>
+                    <rect x="24" y="74" width="128" height="22" rx="11" fill="#123B3A"/>
+                    <text x="88" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF" class="tabular">Target 450 L/hari</text>
+
+                    <text x="48" y="216" text-anchor="middle" font-size="12" fill="#4B5C58">28 Nov</text>
+                    <text x="116" y="216" text-anchor="middle" font-size="12" fill="#4B5C58">29 Nov</text>
+                    <text x="184" y="216" text-anchor="middle" font-size="12" fill="#4B5C58">30 Nov</text>
+                    <text x="268" y="216" text-anchor="middle" font-size="12" fill="#1F5693">1–3 Des</text>
+                    <text x="352" y="216" text-anchor="middle" font-size="12" fill="#4B5C58">4 Des</text>
+                    <text x="420" y="216" text-anchor="middle" font-size="12" fill="#4B5C58">5–6 Des</text>
+                    <text x="488" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#B33630">6–7 Des</text>
+                  </svg>
+                </div>
+
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="swatch swatch-measured"></span>Catatan langsung</span>
+                  <span class="legend-item">
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="3" fill="url(#zenqua-hatch)" stroke="#3B6E8C"/></svg>
+                    Perkiraan harian (rata-rata beberapa hari)
+                  </span>
+                  <span class="legend-item"><span class="swatch swatch-target"></span>Garis target harian</span>
+                  <span class="legend-item"><span class="swatch swatch-anomaly"></span>Lebih tinggi dari biasa</span>
+                </div>
+
+                <details class="disclosure">
+                  <summary>
+                    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    Lihat angka grafik dalam bentuk tabel
+                  </summary>
+                  <div class="report-table-wrap">
+                    <table class="ledger-table">
+                      <caption class="sr-only">Rincian angka 7 catatan pemakaian air terbaru</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Tanggal</th>
+                          <th scope="col" class="num">Pemakaian</th>
+                          <th scope="col">Keterangan</th>
+                        </tr>
+                      </thead>
+                      <tbody class="tabular">
+                        <tr><td data-label="Tanggal">28 Nov</td><td data-label="Pemakaian" class="num">390 L/hari</td><td data-label="Keterangan">Catatan langsung</td></tr>
+                        <tr><td data-label="Tanggal">29 Nov</td><td data-label="Pemakaian" class="num">420 L/hari</td><td data-label="Keterangan">Catatan langsung</td></tr>
+                        <tr><td data-label="Tanggal">30 Nov</td><td data-label="Pemakaian" class="num">405 L/hari</td><td data-label="Keterangan">Catatan langsung</td></tr>
+                        <tr><td data-label="Tanggal">1–3 Des</td><td data-label="Pemakaian" class="num">430 L/hari</td><td data-label="Keterangan">Perkiraan harian (rata-rata 3 hari)</td></tr>
+                        <tr><td data-label="Tanggal">4 Des</td><td data-label="Pemakaian" class="num">410 L/hari</td><td data-label="Keterangan">Catatan langsung</td></tr>
+                        <tr><td data-label="Tanggal">5–6 Des</td><td data-label="Pemakaian" class="num">435 L/hari</td><td data-label="Keterangan">Catatan langsung</td></tr>
+                        <tr><td data-label="Tanggal">6–7 Des</td><td data-label="Pemakaian" class="num">740 L/hari</td><td data-label="Keterangan">Lebih tinggi dari biasanya</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </article>
+
+              <aside class="panel status-ledger" aria-label="Perkiraan dan status pemantauan meteran">
+                <div class="ledger-row">
+                  <div class="ledger-row-head">
+                    <h4>Perkiraan Bulan Ini</h4>
+                    <span class="badge badge-info">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+                      Perkiraan siap
+                    </span>
+                  </div>
+                  <div class="kpi-value tabular">13.450 <span class="kpi-unit">L</span></div>
+                  <p class="ledger-note">Dihitung dari 14 hari catatan meteran utama Anda.</p>
+                </div>
+
+                <div class="ledger-row">
+                  <div class="ledger-row-head">
+                    <h4>Meteran Utama PDAM</h4>
+                    <span class="badge badge-success">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                      Pemantauan aktif
+                    </span>
+                  </div>
+                  <div class="segments-7" role="img" aria-label="7 dari 7 catatan rutin terpenuhi">
+                    <span class="seg ready"></span><span class="seg ready"></span><span class="seg ready"></span><span class="seg ready"></span><span class="seg ready"></span><span class="seg ready"></span><span class="seg ready"></span>
+                  </div>
+                  <p class="ledger-note tabular">9 catatan tersimpan · Kebiasaan normal 410 L/hari.</p>
+                </div>
+
+                <div class="ledger-row">
+                  <div class="ledger-row-head">
+                    <h4>Meteran Taman (Tambahan)</h4>
+                    <span class="badge badge-neutral">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/></svg>
+                      4 dari 7 catatan
+                    </span>
+                  </div>
+                  <div class="segments-7" role="img" aria-label="4 dari 7 catatan rutin">
+                    <span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+                  </div>
+                  <p class="ledger-note">Butuh 3 catatan rutin lagi agar sistem mengenali kebiasaan meteran ini. Tidak dihitung ke total rumah.</p>
+                </div>
+
+                <div class="ledger-row">
+                  <div class="ledger-row-head">
+                    <h4>Contoh Rumah Baru</h4>
+                    <span class="badge badge-neutral">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>
+                      Belum cukup catatan
+                    </span>
+                  </div>
+                  <p class="ledger-note">Perkiraan bulan ini: <strong class="tabular">—</strong>. Catat minimal 2 kali dalam 3 hari agar perkiraan muncul.</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 2: CATAT METERAN & PENGATURAN METERAN (LAYAR 8 & 9)       -->
+      <!-- ================================================================ -->
+      <section id="web-reading" class="section-block" aria-labelledby="h-reading">
+        <div class="section-head">
+          <h2 id="h-reading">Catat Angka Meteran</h2>
+          <p>Masukkan angka persis seperti yang tertera di meteran air. ZenQua otomatis menghitung selisih liter dan menjaga agar tidak salah hitung.</p>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Tambah Catatan Baru</h3>
+              <span class="badge badge-measured">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Catat Manual
+              </span>
+            </div>
+
+            <form class="form-stack" action="#web-reading">
+              <div class="field">
+                <label for="f-meter">Pilih Meteran Air</label>
+                <select id="f-meter" class="select-control">
+                  <option selected>Meteran Utama PDAM (m³ · Dihitung ke total rumah)</option>
+                  <option>Meteran Taman (Liter · Dipantau terpisah)</option>
+                </select>
+                <p class="field-help tabular">Catatan terakhir: <strong>141,760 m³ (141.760 liter)</strong> pada 6 Des 2026, 07:15 WIB.</p>
+              </div>
+
+              <div class="field">
+                <label for="f-value">Angka di Meteran Air</label>
+                <div class="input-group">
+                  <input id="f-value" class="tabular" type="text" inputmode="decimal" value="142,500" aria-describedby="f-value-help">
+                  <span class="input-suffix">m³</span>
+                </div>
+                <p id="f-value-help" class="field-help tabular">Gunakan koma untuk desimal. Setara <strong>142.500 liter</strong> (+740 liter sejak 6 Des).</p>
+              </div>
+
+              <div class="field">
+                <label for="f-time">Tanggal &amp; Jam Catat (WIB)</label>
+                <input id="f-time" class="input-control tabular" type="datetime-local" value="2026-12-07T07:15">
+                <p class="field-help">Salah ketik? Catatan yang tersimpan tetap bisa diubah lewat Riwayat Catatan.</p>
+              </div>
+
+              <div class="field">
+                <label for="f-err-sample">Contoh Pesan Jika Tanggal Keliru</label>
+                <input id="f-err-sample" class="input-control tabular" type="datetime-local" value="2026-12-09T09:00" aria-invalid="true" aria-describedby="f-err-msg">
+                <p id="f-err-msg" class="field-error" role="alert">Waktu catatan tidak boleh lewat dari hari ini. Ubah tanggal atau jamnya terlebih dulu.</p>
+              </div>
+
+              <details class="disclosure">
+                <summary>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  Cara membaca angka di meteran PDAM
+                </summary>
+                <p class="field-help">Tulis angka hitam sebagai meter kubik penuh, lalu beri koma untuk 3 angka merah di belakangnya. Contoh: 0142 hitam dan 500 merah ditulis <strong>142,500 m³</strong>.</p>
+              </details>
+
+              <div class="dialog-actions">
+                <button type="button" class="btn btn-primary" aria-disabled="true">Simpan Catatan</button>
+                <button type="button" class="btn btn-secondary" aria-disabled="true">Batal</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="form-stack">
+            <article class="panel">
+              <div class="panel-header">
+                <h3>Pengaturan Jenis Meteran</h3>
+              </div>
+              <fieldset class="radio-group">
+                <legend>Apakah air di meteran ini sudah melewati meteran utama?</legend>
+                <label class="radio-option">
+                  <input type="radio" name="agg-preview" checked>
+                  <span>
+                    <strong>Belum, ini Meteran Utama (dihitung ke total rumah)</strong>
+                    <span>Pilih untuk meteran utama PDAM atau sumber sumur yang terpisah.</span>
+                  </span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="agg-preview">
+                  <span>
+                    <strong>Sudah, ini Meteran Tambahan (dipantau terpisah)</strong>
+                    <span>Pilih untuk meteran taman atau kamar kos agar pemakaian tidak terhitung dua kali. Riwayat dan pemantauannya tetap berjalan sendiri.</span>
+                  </span>
+                </label>
+              </fieldset>
+            </article>
+
+            <article class="panel panel-warning" role="region" aria-labelledby="reset-dialog-title">
+              <div class="panel-header">
+                <h3 id="reset-dialog-title">Angka Lebih Kecil dari Catatan Terakhir</h3>
+                <span class="badge badge-warning">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  Perlu Konfirmasi
+                </span>
+              </div>
+              <p class="ledger-note tabular">Anda menulis <strong>0,450 m³</strong>, lebih kecil dari catatan terakhir <strong>141,760 m³</strong>. Agar hitungan tidak menjadi minus, pilih salah satu: perbaiki jika salah ketik, atau konfirmasi jika meteran baru diganti atau kembali ke nol.</p>
+              <div class="dialog-actions">
+                <button type="button" class="btn btn-secondary btn-compact" aria-disabled="true">Perbaiki Angka</button>
+                <button type="button" class="btn btn-danger btn-compact" aria-disabled="true">Ya, Meteran Baru / Mulai dari Nol</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 3: LAPORAN PEMAKAIAN AIR (LAYAR 11)                       -->
+      <!-- ================================================================ -->
+      <section id="web-report" class="section-block" aria-labelledby="h-report">
+        <div class="section-head no-print">
+          <h2 id="h-report">Laporan Pemakaian Air</h2>
+          <p>Ringkasan pemakaian per meteran yang siap dicetak ke PDF (klik Cetak / Simpan PDF) atau diunduh dalam format tabel CSV.</p>
+        </div>
+
+        <article class="panel">
+          <div class="print-only">
+            <strong>ZenQua: Laporan Pemakaian Air Rumah Tangga</strong> · Data contoh
+          </div>
+
+          <div class="workspace-header">
+            <div>
+              <h3>Laporan Rumah Keluarga Sari</h3>
+              <p class="workspace-meta tabular">Periode: 24 Nov 2026 – 7 Des 2026 (14 hari) · Waktu Indonesia Barat (WIB)</p>
+            </div>
+            <div class="workspace-actions no-print">
+              <button type="button" class="btn btn-primary btn-compact" onclick="window.print()">Cetak / Simpan PDF</button>
+              <button type="button" class="btn btn-secondary btn-compact" aria-disabled="true">Unduh Tabel (CSV)</button>
+            </div>
+          </div>
+
+          <div class="report-table-wrap">
+            <table class="ledger-table">
+              <caption class="sr-only">Ringkasan pemakaian air per meteran pada 24 November hingga 7 Desember 2026</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nama Meteran</th>
+                  <th scope="col">Hitungan Total</th>
+                  <th scope="col" class="num">Total (Liter)</th>
+                  <th scope="col" class="num">Rata-rata Harian</th>
+                  <th scope="col">Jenis Data</th>
+                  <th scope="col">Pemantauan</th>
+                </tr>
+              </thead>
+              <tbody class="tabular">
+                <tr>
+                  <td data-label="Nama Meteran"><span><strong>Meteran Utama PDAM</strong> (m³)</span></td>
+                  <td data-label="Hitungan Total">
+                    <span class="badge badge-measured">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                      Masuk Total Rumah
+                    </span>
+                  </td>
+                  <td data-label="Total" class="num">6.180 L</td>
+                  <td data-label="Rata-rata" class="num">441 L/hari</td>
+                  <td data-label="Jenis Data">Catatan langsung &amp; perkiraan</td>
+                  <td data-label="Pemantauan">
+                    <span class="badge badge-success">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                      Aktif (9 catatan)
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Nama Meteran"><span><strong>Meteran Taman</strong> (Liter)</span></td>
+                  <td data-label="Hitungan Total">
+                    <span class="badge badge-neutral">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>
+                      Dipantau Terpisah
+                    </span>
+                  </td>
+                  <td data-label="Total" class="num">840 L</td>
+                  <td data-label="Rata-rata" class="num">60 L/hari</td>
+                  <td data-label="Jenis Data">Perkiraan harian</td>
+                  <td data-label="Pemantauan">
+                    <span class="badge badge-neutral">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/></svg>
+                      4 dari 7 catatan
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="field-help">Ringkasan: Total rumah tangga <strong>6.180 L</strong> dibanding target 14 hari sebesar <strong>6.300 L</strong> (Sesuai Target). Meteran Taman dipantau terpisah agar tidak terhitung dua kali. Angka bertanda Perkiraan adalah rata-rata dari beberapa hari catatan.</p>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 4A: TANYA TIRTA AI (LAYAR 15)                             -->
+      <!-- ================================================================ -->
+      <section id="web-ai" class="section-block" aria-labelledby="h-ai">
+        <div class="section-head">
+          <h2 id="h-ai">Tanya Tirta AI</h2>
+          <p>Asisten hemat air berbahasa Indonesia yang menjawab dari ringkasan catatan rumah Anda, dengan saran cepat otomatis saat layanan sibuk.</p>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Percakapan Tirta AI</h3>
+              <span class="badge badge-measured">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+                Privasi terjaga
+              </span>
+            </div>
+
+            <div class="chat-thread">
+              <div class="bubble bubble-user">
+                <div class="bubble-meta">Anda · 07:22 WIB</div>
+                Kenapa air tanggal 6–7 Desember boros sekali, dan tolong ubah target harian ke 400 L/hari.
+              </div>
+              <div class="bubble bubble-ai">
+                <div class="bubble-meta">
+                  <span>Tirta AI</span>
+                  <span class="badge badge-info">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+                    Dari catatan rumah Anda
+                  </span>
+                </div>
+                Pada 6–7 Desember, pemakaian <strong>Meteran Utama PDAM</strong> naik menjadi <strong class="tabular">740 L/hari</strong> dibanding kebiasaan normal <strong class="tabular">410 L/hari</strong>. Ini termasuk <strong>pemakaian tidak biasa (kemungkinan anomali)</strong>, belum tentu pipa bocor. Coba cek pelampung toren, keran kamar mandi, atau jadwal cuci besar di tanggal 6 Desember. Untuk mengubah target ke 400 L/hari, ketuk tombol konfirmasi di bawah agar pengaturan berubah sesuai izin Anda.
+                <div class="dialog-actions">
+                  <button type="button" class="btn btn-secondary btn-compact" aria-disabled="true">Ubah Target ke 400 L/hari</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="prompt-chips" aria-label="Pertanyaan cepat">
+              <span class="prompt-chip">Apakah catatan saya sudah cukup untuk perkiraan?</span>
+              <span class="prompt-chip">Cara mudah hemat air di kamar mandi</span>
+            </div>
+
+            <div class="chat-composer">
+              <label class="sr-only" for="ai-prompt-input">Tulis pertanyaan untuk Tirta AI</label>
+              <input id="ai-prompt-input" class="input-control" type="text" placeholder="Tanyakan soal pemakaian air atau cara menghemat...">
+              <button type="button" class="btn btn-primary" aria-disabled="true">Kirim</button>
+            </div>
+            <p class="field-help">Nama, email, dan alamat rumah Anda tidak pernah dikirim ke layanan AI.</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Tampilan Saat Tirta AI Sedang Sibuk</h3>
+              <span class="badge badge-info">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+                Saran Otomatis
+              </span>
+            </div>
+
+            <div class="callout callout-info" role="status">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>
+              <div>
+                <span class="callout-title">Tirta AI sedang sibuk sebentar</span>
+                Coba kirim pertanyaan lagi dalam <strong class="tabular">45 detik</strong>. Semua fitur pencatatan, laporan, dan saran praktis di bawah tetap bisa dipakai seperti biasa.
+              </div>
+            </div>
+
+            <div class="status-ledger ledger-spaced">
+              <div class="ledger-row">
+                <strong>Cek Lonjakan 6–7 Desember</strong>
+                <p class="ledger-note">Meteran Utama PDAM mencatat 740 L/hari. Pastikan tidak ada keran menetes atau katup tangki yang terus mengalir, lalu catat ulang meteran besok pagi.</p>
+              </div>
+              <div class="ledger-row">
+                <strong>Lengkapi Catatan Meteran Taman</strong>
+                <p class="ledger-note">Meteran Taman baru punya 4 dari 7 catatan. Tambah 3 catatan rutin lagi agar pemantauan lonjakan terpisah mulai aktif.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 4B: RUMAH & ANGGOTA (LAYAR 16)                            -->
+      <!-- ================================================================ -->
+      <section id="web-invites" class="section-block" aria-labelledby="h-invites">
+        <div class="section-head">
+          <h2 id="h-invites">Rumah &amp; Anggota Keluarga</h2>
+          <p>Undang anggota keluarga untuk ikut mencatat meteran dan melihat target harian bersama.</p>
+        </div>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Daftar Anggota: Rumah Keluarga Sari</h3>
+          </div>
+
+          <div class="callout callout-warning" role="status">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+            <div>
+              <span class="callout-title">[DEMO MODE — Email Not Sent]</span>
+              Email undangan belum dikirim otomatis. Salin tautan atau kode di bawah, lalu kirim lewat WhatsApp atau pesan ke anggota keluarga Anda.
+              <div class="invite-code-box">
+                <span class="mono">ZENQUA-INV-8K4P-92M1 (Berlaku 48 jam)</span>
+                <button type="button" class="btn btn-secondary btn-compact" aria-disabled="true">Salin Tautan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="report-table-wrap">
+            <table class="ledger-table">
+              <caption class="sr-only">Daftar anggota Rumah Keluarga Sari</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nama</th>
+                  <th scope="col">Peran</th>
+                  <th scope="col">Pengaturan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Nama">Ibu Sari</td>
+                  <td data-label="Peran">
+                    <span class="badge badge-measured">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                      Pemilik Rumah
+                    </span>
+                  </td>
+                  <td data-label="Pengaturan">Pemilik utama</td>
+                </tr>
+                <tr>
+                  <td data-label="Nama">Raka</td>
+                  <td data-label="Peran">
+                    <span class="badge badge-neutral">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+                      Anggota Keluarga
+                    </span>
+                  </td>
+                  <td data-label="Pengaturan"><button type="button" class="btn btn-danger-outline btn-compact" aria-disabled="true">Hapus dari Rumah</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- BAGIAN 5: TAMPILAN PONSEL (iPHONE & ANDROID)                     -->
+      <!-- ================================================================ -->
+      <section id="mobile-native" class="section-block" aria-labelledby="h-mobile">
+        <div class="section-head">
+          <h2 id="h-mobile">Tampilan Aplikasi Ponsel (iPhone &amp; Android)</h2>
+          <p>Menampilkan angka dan status rumah yang sama persis dengan versi web, namun mengikuti gaya navigasi asli masing-masing ponsel agar nyaman dipakai satu tangan.</p>
+        </div>
+
+        <div class="mobile-compare">
+          <div class="device-column">
+            <h3>Tampilan iPhone (iOS)</h3>
+            <div class="phone-shell" role="region" aria-label="Contoh layar iPhone ZenQua">
+              <div class="phone-status tabular">
+                <span>07:20</span>
+                <span>iPhone</span>
+              </div>
+              <div class="ios-navbar">
+                <div class="ios-navbar-top">
+                  <h4 class="ios-large-title">Beranda</h4>
+                  <a class="ios-icon-btn" href="#web-reading" aria-label="Catat meteran baru">+</a>
+                </div>
+              </div>
+              <div class="phone-body">
+                <div class="callout callout-warning">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  <div>
+                    <span class="callout-title">Pemakaian Lebih Tinggi dari Biasanya</span>
+                    Meteran Utama 6–7 Des: <strong class="tabular">740 L/hari</strong> (biasanya 410 L/hari). Ketuk untuk lihat rincian.
+                  </div>
+                </div>
+
+                <div class="mobile-ledger">
+                  <div class="mobile-ledger-row">
+                    <div class="ledger-row-head">
+                      <strong>Rata-rata 14 Hari</strong>
+                      <span class="badge badge-success">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                        Sesuai Target
+                      </span>
+                    </div>
+                    <div class="kpi-value tabular">441 <span class="kpi-unit">L/hari</span></div>
+                    <p class="ledger-note tabular">Target: 450 L/hari · Perkiraan bulan ini: 13.450 L</p>
+                  </div>
+
+                  <div class="mobile-ledger-row">
+                    <div class="ledger-row-head">
+                      <strong>Meteran Taman</strong>
+                      <span class="badge badge-neutral">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/></svg>
+                        4 dari 7 catatan
+                      </span>
+                    </div>
+                    <div class="segments-7" aria-hidden="true">
+                      <span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+                    </div>
+                    <p class="ledger-note">Butuh 3 catatan lagi · Dipantau di luar total rumah.</p>
+                  </div>
+                </div>
+
+                <a class="btn btn-primary ios-thumb-cta" href="#web-reading">Catat Meteran</a>
+              </div>
+
+              <div class="mobile-sheet-note">
+                Mengetuk <strong>Catat Meteran</strong> membuka lembar isian iPhone dengan tombol Batal / Simpan dan pemilih tanggal bawaan.
+              </div>
+
+              <div class="ios-tabbar-wrap">
+                <nav class="ios-tabbar" aria-label="Menu bawah iPhone">
+                  <span class="tab-item active" aria-current="page">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Beranda
+                  </span>
+                  <span class="tab-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
+                    Meteran
+                  </span>
+                  <span class="tab-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+                    Laporan
+                  </span>
+                  <span class="tab-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"/></svg>
+                    Tirta AI
+                  </span>
+                  <span class="tab-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
+                    Lainnya
+                  </span>
+                </nav>
+                <div class="ios-home-indicator" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-column">
+            <h3>Tampilan Android</h3>
+            <div class="phone-shell" role="region" aria-label="Contoh layar Android ZenQua">
+              <div class="phone-status tabular">
+                <span>07:20</span>
+                <span>Android</span>
+              </div>
+              <div class="m3-appbar">
+                <h4 class="m3-appbar-title">Beranda Air</h4>
+                <span class="badge badge-measured">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  14 Hari
+                </span>
+              </div>
+              <div class="phone-body">
+                <div class="callout callout-warning">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  <div>
+                    <span class="callout-title">Pemakaian Lebih Tinggi dari Biasanya</span>
+                    Meteran Utama 6–7 Des: <strong class="tabular">740 L/hari</strong> (biasanya 410 L/hari). Ketuk untuk lihat rincian.
+                  </div>
+                </div>
+
+                <div class="mobile-ledger">
+                  <div class="mobile-ledger-row">
+                    <div class="ledger-row-head">
+                      <strong>Rata-rata 14 Hari</strong>
+                      <span class="badge badge-success">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                        Sesuai Target
+                      </span>
+                    </div>
+                    <div class="kpi-value tabular">441 <span class="kpi-unit">L/hari</span></div>
+                    <p class="ledger-note tabular">Target: 450 L/hari · Perkiraan bulan ini: 13.450 L</p>
+                  </div>
+
+                  <div class="mobile-ledger-row">
+                    <div class="ledger-row-head">
+                      <strong>Meteran Taman</strong>
+                      <span class="badge badge-neutral">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2"/></svg>
+                        4 dari 7 catatan
+                      </span>
+                    </div>
+                    <div class="segments-7" aria-hidden="true">
+                      <span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg filled"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+                    </div>
+                    <p class="ledger-note">Butuh 3 catatan lagi · Dipantau di luar total rumah.</p>
+                  </div>
+                </div>
+
+                <div class="m3-fab-row">
+                  <a class="m3-fab" href="#web-reading">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Catat Meteran
+                  </a>
+                </div>
+              </div>
+
+              <div class="mobile-sheet-note">
+                <div class="m3-sheet-handle" aria-hidden="true"></div>
+                Filter tanggal, rincian peringatan, dan bagikan laporan PDF memakai panel tarik bawaan Android.
+              </div>
+
+              <nav class="m3-navbar" aria-label="Menu bawah Android">
+                <span class="m3-nav-item active" aria-current="page">
+                  <span class="m3-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  </span>
+                  Beranda
+                </span>
+                <span class="m3-nav-item">
+                  <span class="m3-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
+                  </span>
+                  Meteran
+                </span>
+                <span class="m3-nav-item">
+                  <span class="m3-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+                  </span>
+                  Laporan
+                </span>
+                <span class="m3-nav-item">
+                  <span class="m3-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"/></svg>
+                  </span>
+                  Tirta AI
+                </span>
+                <span class="m3-nav-item">
+                  <span class="m3-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
+                  </span>
+                  Lainnya
+                </span>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="preview-footer no-print">
+        <span>ZenQua &amp; Tirta AI: Contoh tampilan aplikasi konservasi air rumah tangga (data contoh).</span>
+        <a href="#web-landing">Kembali ke atas</a>
+      </footer>
+    </div>
+  </main>
+  <script src="water-shader.js" defer></script>
+</body>
+</html>

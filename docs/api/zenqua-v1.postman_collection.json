@@ -1,0 +1,483 @@
+{
+  "info": {
+    "name": "ZenQua API v1 (Phase 3 + Phase 6A — Full 38 Endpoints)",
+    "description": "Importable Postman v2.1 collection covering all 38 ZenQua /api/v1 endpoints documented in docs/API.md and packages/api-contract/openapi.yaml: health, OpenAPI contract, profile (/me), households, members, invitations, water meters, meter readings, goals, audit logs, dashboard, analytics, per-meter anomaly baselines, alerts, deterministic rule-based recommendations, printable report summary, and security-gated CSV export.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "householdId", "value": "" },
+    { "key": "memberId", "value": "" },
+    { "key": "invitationId", "value": "" },
+    { "key": "inviteToken", "value": "" },
+    { "key": "meterId", "value": "" },
+    { "key": "readingId", "value": "" },
+    { "key": "alertId", "value": "" },
+    { "key": "recommendationId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{jwtToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health & Contract (3)",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "GET /health/ready",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health/ready"
+          }
+        },
+        {
+          "name": "GET /openapi.json",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/openapi.json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (/me) (2)",
+      "item": [
+        {
+          "name": "GET /me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me"
+          }
+        },
+        {
+          "name": "PATCH /me",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\":\"Sari Wulandari\",\"preferredUnit\":\"CUBIC_METER\"}"
+            },
+            "url": "{{baseUrl}}/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Households (4)",
+      "item": [
+        {
+          "name": "POST /households",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Rumah Keluarga Sari\",\"timezone\":\"Asia/Jakarta\"}"
+            },
+            "url": "{{baseUrl}}/households"
+          }
+        },
+        {
+          "name": "GET /households",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households"
+          }
+        },
+        {
+          "name": "GET /households/:householdId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Rumah Keluarga Sari Utama\",\"timezone\":\"Asia/Jakarta\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Members (3)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/members"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/members/:memberId",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"MEMBER\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/members/{{memberId}}"
+          }
+        },
+        {
+          "name": "DELETE /households/:householdId/members/:memberId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/households/{{householdId}}/members/{{memberId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invitations (4)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/invitations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/invitations"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/invitations",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"invitedEmail\":\"raka@example.invalid\",\"role\":\"MEMBER\",\"expiresInHours\":72}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/invitations"
+          }
+        },
+        {
+          "name": "DELETE /households/:householdId/invitations/:invitationId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/households/{{householdId}}/invitations/{{invitationId}}"
+          }
+        },
+        {
+          "name": "POST /invitations/accept",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"{{inviteToken}}\"}"
+            },
+            "url": "{{baseUrl}}/invitations/accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Water Meters (5)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/meters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/meters?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/meters",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Meteran Utama PDAM\",\"locationLabel\":\"Teras Depan\",\"sourceUnit\":\"CUBIC_METER\",\"contributesToHouseholdTotal\":true}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/meters"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/meters/:meterId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/meters/{{meterId}}"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/meters/:meterId",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Meteran Utama PDAM (Depan)\",\"locationLabel\":\"Teras Depan\",\"contributesToHouseholdTotal\":true}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/meters/{{meterId}}"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/meters/:meterId/status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"isActive\":true}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/meters/{{meterId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meter Readings (4)",
+      "item": [
+        {
+          "name": "POST /households/:householdId/meters/:meterId/readings",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"recordedAt\":\"2026-12-08T07:00:00+07:00\",\"rawValue\":\"142.500\",\"rawUnit\":\"CUBIC_METER\",\"notes\":\"Catatan pagi\",\"confirmReset\":false}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/meters/{{meterId}}/readings"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/readings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/readings?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/readings/:readingId",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"rawValue\":\"142.550\",\"notes\":\"Koreksi angka desimal\",\"correctionReason\":\"Salah baca digit merah terakhir\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/readings/{{readingId}}"
+          }
+        },
+        {
+          "name": "DELETE /households/:householdId/readings/:readingId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/households/{{householdId}}/readings/{{readingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goals (2)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/goals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/goals"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/goals",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetLitersPerDay\":\"450.000\",\"effectiveFrom\":\"2026-12-08\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/goals"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs (1)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/audit-logs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/audit-logs?page=1&pageSize=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Analytics (Phase 6A) (2)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/dashboard?period=14d"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/analytics?period=30d"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anomalies & Alerts (Phase 6A) (3)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/anomalies/baselines",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/anomalies/baselines"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/alerts?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/alerts/:alertId",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ACKNOWLEDGED\",\"note\":\"Sudah memeriksa keran dan tangki toilet\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/alerts/{{alertId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendations — Rules Only (Phase 6A) (3)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/recommendations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/recommendations?status=ACTIVE"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/recommendations/refresh",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/households/{{householdId}}/recommendations/refresh"
+          }
+        },
+        {
+          "name": "PATCH /households/:householdId/recommendations/:recommendationId/feedback",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"feedback\":\"HELPFUL\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/recommendations/{{recommendationId}}/feedback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports & CSV Export (Phase 6A) (2)",
+      "item": [
+        {
+          "name": "GET /households/:householdId/reports/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/reports/summary"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/reports/export.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/reports/export.csv"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tirta AI & Quota Transparency (Phase 6B) (6)",
+      "item": [
+        {
+          "name": "GET /ai/quota-status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ai/quota-status?householdId={{householdId}}"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/chat/sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/chat/sessions"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/chat/sessions",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Tanya Pemakaian Minggu Ini\"}" },
+            "url": "{{baseUrl}}/households/{{householdId}}/chat/sessions"
+          }
+        },
+        {
+          "name": "GET /households/:householdId/chat/sessions/:sessionId/messages",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/households/{{householdId}}/chat/sessions/{{sessionId}}/messages"
+          }
+        },
+        {
+          "name": "POST /households/:householdId/chat/sessions/:sessionId/messages",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":\"Kenapa pemakaian air minggu ini lebih tinggi dari biasanya?\"}"
+            },
+            "url": "{{baseUrl}}/households/{{householdId}}/chat/sessions/{{sessionId}}/messages"
+          }
+        },
+        {
+          "name": "DELETE /households/:householdId/chat/sessions/:sessionId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/households/{{householdId}}/chat/sessions/{{sessionId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
