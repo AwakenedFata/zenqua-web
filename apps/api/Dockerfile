@@ -17,7 +17,6 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 FROM base AS builder
 WORKDIR /app
 
-# Copy workspace manifests first for deterministic layer caching
 COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/config/package.json ./packages/config/package.json
 COPY packages/design-tokens/package.json ./packages/design-tokens/package.json
@@ -25,23 +24,27 @@ COPY packages/copy-catalog/package.json ./packages/copy-catalog/package.json
 COPY packages/api-contract/package.json ./packages/api-contract/package.json
 COPY apps/api/package.json ./apps/api/package.json
 
-RUN pnpm install --frozen-lockfile --filter @zenqua/api...
+# Include root workspace package (`.`) so shared root devDependencies (`typescript` / `tsc`) are available
+RUN pnpm install --frozen-lockfile --filter . --filter @zenqua/api...
 
-# Copy only shared packages + API source needed to build @zenqua/api
 COPY packages/config ./packages/config
-COPY packages/design-tokens ./packages/design-tokens
-COPY packages/copy-catalog ./packages/copy-catalog
 COPY packages/api-contract ./packages/api-contract
 COPY apps/api ./apps/api
 
 # Generate Prisma 7 client using a non-secret placeholder DIRECT_URL (no DB connection during generate)
 RUN DIRECT_URL="postgresql://placeholder:placeholder@localhost:5432/postgres?schema=public" \
     pnpm --filter @zenqua/api prisma:generate \
- && pnpm --filter @zenqua/api... build \
- && pnpm --filter @zenqua/api deploy --prod /prod/api
+ && pnpm --filter @zenqua/api... build
 
-# Ensure compiled dist/ is inside deployed bundle
-RUN cp -r /app/apps/api/dist /prod/api/dist
+FROM base AS prod-deps
+WORKDIR /app
+
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/api-contract/package.json ./packages/api-contract/package.json
+COPY apps/api/package.json ./apps/api/package.json
+
+# Install strictly production dependencies for @zenqua/api (zero devDependencies, standard pnpm store)
+RUN pnpm install --frozen-lockfile --prod --filter @zenqua/api...
 
 FROM node:24-alpine AS runner
 WORKDIR /app/apps/api
@@ -53,9 +56,14 @@ RUN addgroup -g 1001 -S zenqua \
  && adduser -S -u 1001 -G zenqua zenqua \
  && mkdir -p /app/apps/api /app/packages/api-contract
 
-# Preserve monorepo relative path so OpenApiController resolves ../../../../../packages/api-contract/openapi.yaml
-COPY --from=builder --chown=zenqua:zenqua /prod/api /app/apps/api
+# Preserve exact monorepo layout so pnpm symlinks & OpenApiController relative path resolve cleanly
+COPY --from=prod-deps --chown=zenqua:zenqua /app/node_modules /app/node_modules
+COPY --from=prod-deps --chown=zenqua:zenqua /app/apps/api/node_modules /app/apps/api/node_modules
+COPY --from=builder --chown=zenqua:zenqua /app/packages/api-contract/package.json /app/packages/api-contract/package.json
 COPY --from=builder --chown=zenqua:zenqua /app/packages/api-contract/openapi.yaml /app/packages/api-contract/openapi.yaml
+COPY --from=builder --chown=zenqua:zenqua /app/packages/api-contract/dist /app/packages/api-contract/dist
+COPY --from=builder --chown=zenqua:zenqua /app/apps/api/package.json /app/apps/api/package.json
+COPY --from=builder --chown=zenqua:zenqua /app/apps/api/dist /app/apps/api/dist
 
 USER zenqua
 EXPOSE 4000
