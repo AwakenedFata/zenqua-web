@@ -16,6 +16,8 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
 
 FROM base AS builder
 WORKDIR /app
+# Force development mode during builder stage so service-level NODE_ENV=production never skips devDependencies
+ENV NODE_ENV=development
 
 COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/config/package.json ./packages/config/package.json
@@ -24,8 +26,9 @@ COPY packages/copy-catalog/package.json ./packages/copy-catalog/package.json
 COPY packages/api-contract/package.json ./packages/api-contract/package.json
 COPY apps/api/package.json ./apps/api/package.json
 
-# Include root workspace package (`.`) so shared root devDependencies (`typescript` / `tsc`) are available
-RUN pnpm install --frozen-lockfile --filter . --filter @zenqua/api...
+RUN pnpm install --frozen-lockfile --prod=false --filter . --filter @zenqua/api... \
+ && test -x /app/packages/api-contract/node_modules/.bin/tsc \
+ && test -x /app/apps/api/node_modules/.bin/tsc
 
 COPY packages/config ./packages/config
 COPY packages/api-contract ./packages/api-contract

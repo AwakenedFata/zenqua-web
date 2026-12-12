@@ -21,6 +21,9 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@zenqua/config": "workspace:*"
+    "@zenqua/config": "workspace:*",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }
