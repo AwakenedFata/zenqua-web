@@ -78,4 +78,14 @@ describe('parseApiEnv', () => {
     });
     expect(validProd.appEnv).toBe('production');
   });
+
+  it('falls back to PaaS-injected PORT when API_PORT is unset (Railway/Render)', () => {
+    const { API_PORT: _omitted, ...withoutApiPort } = validBase;
+    void _omitted;
+    const fromPort = parseApiEnv({ ...withoutApiPort, PORT: '8080' });
+    expect(fromPort.apiPort).toBe(8080);
+
+    const defaulted = parseApiEnv(withoutApiPort);
+    expect(defaulted.apiPort).toBe(4000);
+  });
 });

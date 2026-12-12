@@ -108,7 +108,12 @@ export function isUsableGroqKey(key: string): boolean {
 }
 
 export function parseApiEnv(envSource: Record<string, string | undefined>): ApiConfig {
-  const parsed = rawEnvSchema.parse(envSource);
+  // Support managed PaaS hosts (Railway, Render, Fly.io) that inject `PORT` when `API_PORT` is unset
+  const normalizedSource: Record<string, string | undefined> = {
+    ...envSource,
+    API_PORT: envSource.API_PORT || envSource.PORT || undefined,
+  };
+  const parsed = rawEnvSchema.parse(normalizedSource);
   const corsOrigins = parsed.WEB_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);

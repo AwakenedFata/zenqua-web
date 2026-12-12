@@ -38,7 +38,7 @@ COPY apps/api ./apps/api
 RUN DIRECT_URL="postgresql://placeholder:placeholder@localhost:5432/postgres?schema=public" \
     pnpm --filter @zenqua/api prisma:generate \
  && pnpm --filter @zenqua/api... build \
- && pnpm --filter @zenqua/api deploy --prod --legacy /prod/api
+ && pnpm --filter @zenqua/api deploy --prod /prod/api
 
 # Ensure compiled dist/ is inside deployed bundle
 RUN cp -r /app/apps/api/dist /prod/api/dist
@@ -48,7 +48,6 @@ WORKDIR /app/apps/api
 
 ENV NODE_ENV=production
 ENV API_HOST=0.0.0.0
-ENV API_PORT=4000
 
 RUN addgroup -g 1001 -S zenqua \
  && adduser -S -u 1001 -G zenqua zenqua \
@@ -62,6 +61,6 @@ USER zenqua
 EXPOSE 4000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:' + (process.env.API_PORT || 4000) + '/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.API_PORT || process.env.PORT || 4000) + '/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 CMD ["node", "dist/main.js"]
