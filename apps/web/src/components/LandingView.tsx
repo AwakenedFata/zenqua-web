@@ -100,10 +100,7 @@ export function LandingView() {
         Lewati ke konten utama
       </a>
 
-      <div
-        className="landing-nav-wrap"
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}
-      >
+      <div className="landing-nav-wrap">
         <header className="landing-nav glass-uw-nav">
           <Link href="/" className="brand-lockup">
             <span className="brand-mark">
@@ -143,11 +140,7 @@ export function LandingView() {
 
       <main id="main-content" tabIndex={-1}>
         <UnderwaterBackdrop variant="landing" onModeChange={setWaterMode}>
-          <section
-            className="landing-hero-wrap"
-            aria-labelledby="landing-heading"
-            style={{ paddingTop: 104 }}
-          >
+          <section className="landing-hero-wrap" aria-labelledby="landing-heading">
             <div className="landing-hero-card glass-uw-hero">
               <div className="landing-eyebrow">
                 <WaterDropIcon width={15} height={15} />

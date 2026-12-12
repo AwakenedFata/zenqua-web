@@ -241,6 +241,11 @@ body.power-saver .glass-light {
 
 /* --- Landing Page Layout (Screen 1) --- */
 .landing-nav-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   padding: 16px 20px 0;
   max-width: 1200px;
   margin: 0 auto;
@@ -293,7 +298,7 @@ body.power-saver .glass-light {
 .landing-hero-wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 20px 56px;
+  padding: 104px 20px 56px;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 24px;
@@ -1169,7 +1174,7 @@ details > summary {
 @media (max-width: 1024px) {
   .landing-hero-wrap {
     grid-template-columns: 1fr;
-    padding-top: 24px;
+    padding-top: 112px;
     min-height: auto;
   }
 
@@ -1209,6 +1214,26 @@ details > summary {
 }
 
 @media (max-width: 640px) {
+  .landing-nav-wrap {
+    padding: 12px 14px 0;
+  }
+
+  .landing-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 20px;
+  }
+
+  .landing-nav-actions {
+    gap: 6px;
+  }
+
+  .landing-hero-wrap {
+    padding: 184px 14px 40px;
+  }
+
   .app-topbar {
     padding: 8px 14px;
   }
