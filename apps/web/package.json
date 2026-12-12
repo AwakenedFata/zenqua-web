@@ -1,0 +1,32 @@
+{
+  "name": "@zenqua/web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "ZenQua Web Application (Next.js 16.5 App Router + React 19 + Strict TypeScript)",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint src",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zenqua/api-contract": "workspace:*",
+    "@zenqua/copy-catalog": "workspace:*",
+    "@zenqua/design-tokens": "workspace:*",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@zenqua/config": "workspace:*",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
