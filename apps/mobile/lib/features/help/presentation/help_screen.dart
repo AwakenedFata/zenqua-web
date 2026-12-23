@@ -216,7 +216,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                   const Divider(),
                   metricRow(
                     'Latar Air Interaktif',
-                    'Hanya di Sambutan & Masuk, dibatasi maks. 30 FPS & jeda otomatis di latar belakang',
+                    'Aktif di seluruh layar dengan laju VSync alami & jeda otomatis di latar belakang',
                   ),
                   const Divider(),
                   metricRow(

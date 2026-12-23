@@ -159,7 +159,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
                 ),
                 subtitle: const Text(
-                  'Menghentikan animasi latar air di halaman sambutan & masuk serta memakai warna padat hemat baterai.',
+                  'Menghentikan animasi latar air di seluruh layar serta memakai tampilan padat hemat baterai.',
                   style: TextStyle(fontSize: 13, color: ZenQuaTokens.textSecondary),
                 ),
                 value: auth.powerSaver,

@@ -11,6 +11,7 @@ import 'package:zenqua_mobile/core/theme/zenqua_tokens.dart';
 import 'package:zenqua_mobile/core/widgets/adaptive_controls.dart';
 import 'package:zenqua_mobile/core/widgets/state_views.dart';
 import 'package:zenqua_mobile/core/widgets/status_badge.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 const List<String> _kStarterTopics = <String>[
   'Kenapa pemakaian air minggu ini lebih tinggi dari biasanya?',
@@ -373,14 +374,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         ],
                         const SizedBox(height: 14),
                         if (_messages.isEmpty) ...<Widget>[
-                          const Text(
-                            'Contoh Pertanyaan Cepat',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: ZenQuaTokens.brandDeep,
-                            ),
-                          ),
+                          const OceanSectionHeader(title: 'Contoh Pertanyaan Cepat'),
                           const SizedBox(height: 8),
                           for (final String topic in _kStarterTopics)
                             Padding(

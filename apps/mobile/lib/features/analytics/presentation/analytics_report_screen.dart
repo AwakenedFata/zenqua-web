@@ -17,6 +17,7 @@ import 'package:zenqua_mobile/core/widgets/adaptive_controls.dart';
 import 'package:zenqua_mobile/core/widgets/hydrological_chart.dart';
 import 'package:zenqua_mobile/core/widgets/state_views.dart';
 import 'package:zenqua_mobile/core/widgets/status_badge.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 const List<({String value, String label})> _kReportPeriods = <({String value, String label})>[
   (value: '7d', label: '7 Hari'),
@@ -510,10 +511,7 @@ class _AnalyticsReportScreenState extends ConsumerState<AnalyticsReportScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Rincian Per Meteran Air',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
+              const OceanSectionHeader(title: 'Rincian Per Meteran Air'),
               const SizedBox(height: 8),
               for (final MeterBreakdownRow row in a.perMeterBreakdown)
                 Card(

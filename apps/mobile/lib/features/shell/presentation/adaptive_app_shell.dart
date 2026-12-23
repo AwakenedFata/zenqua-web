@@ -42,7 +42,9 @@ class AdaptiveAppShell extends ConsumerWidget {
                 selectedIndex: currentIndex,
                 onDestinationSelected: _goBranch,
                 labelType: NavigationRailLabelType.all,
-                backgroundColor: ZenQuaTokens.surfaceSidebar,
+                backgroundColor: powerSaver
+                    ? ZenQuaTokens.surfaceSidebar
+                    : const Color(0xECEDF3F0),
                 indicatorColor: ZenQuaTokens.brandPrimarySoft,
                 leading: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),

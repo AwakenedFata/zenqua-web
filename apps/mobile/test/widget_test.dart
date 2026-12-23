@@ -11,6 +11,7 @@ import 'package:zenqua_mobile/core/auth/auth_controller.dart';
 import 'package:zenqua_mobile/core/auth/supabase_auth_client.dart';
 import 'package:zenqua_mobile/core/copy/copy_catalog.dart';
 import 'package:zenqua_mobile/core/network/api_client.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 import 'package:zenqua_mobile/features/alerts/presentation/alerts_screen.dart';
 import 'package:zenqua_mobile/features/goals/presentation/goals_screen.dart';
 import 'package:zenqua_mobile/features/help/presentation/help_screen.dart';
@@ -538,6 +539,13 @@ Dio _fakeDio(_FakeZenQuaBackendAdapter adapter) {
   return dio;
 }
 
+/// Bounded frame pump for full-app tests where root UnderwaterBackdrop ticks live at VSync.
+Future<void> _pumpUiFrames(WidgetTester tester, {int count = 8}) async {
+  for (int i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
 void main() {
   testWidgets('Screen 1 Welcome renders, toggles Hemat Baterai, and opens Help Efisiensi & AI',
       (WidgetTester tester) async {
@@ -619,8 +627,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUiFrames(tester);
 
+    expect(find.byType(UnderwaterBackdrop), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(CupertinoTabBar), findsNothing);
     expect(find.byType(FloatingActionButton), findsOneWidget);
@@ -662,8 +671,9 @@ void main() {
         child: const ZenQuaApp(platformOverride: TargetPlatform.iOS),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUiFrames(tester);
 
+    expect(find.byType(UnderwaterBackdrop), findsOneWidget);
     expect(find.byType(CupertinoTabBar), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
@@ -671,13 +681,13 @@ void main() {
 
     // Switch to Tab 4 Tirta AI and verify live Phase 6B chat UI, quota pill & privacy notice
     await tester.tap(find.text('Tirta AI'));
-    await tester.pumpAndSettle();
+    await _pumpUiFrames(tester);
     expect(find.text('Tanya Tirta AI'), findsOneWidget);
     expect(find.text(CopyCatalog.t('ai.privacyNotice')), findsOneWidget);
     expect(find.text('Kuota AI hari ini: 29/30'), findsOneWidget);
 
     await tester.tap(find.text('Kenapa pemakaian air minggu ini lebih tinggi dari biasanya?'));
-    await tester.pumpAndSettle();
+    await _pumpUiFrames(tester);
     expect(
       find.text('Pemakaian Anda 740 L/hari lebih tinggi dari kebiasaan normal 420 L/hari.'),
       findsOneWidget,
@@ -703,8 +713,9 @@ void main() {
         child: const ZenQuaApp(platformOverride: TargetPlatform.android),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUiFrames(tester);
 
+    expect(find.byType(UnderwaterBackdrop), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });

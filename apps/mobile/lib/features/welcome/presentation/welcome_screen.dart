@@ -20,9 +20,9 @@ class WelcomeScreen extends ConsumerWidget {
     final bool isSignedIn = auth.status == AuthStatus.authenticated;
 
     return Scaffold(
-      body: UnderwaterBackdrop(
-        child: SafeArea(
-          child: SingleChildScrollView(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,7 +218,6 @@ class WelcomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ),
       ),
     );
   }

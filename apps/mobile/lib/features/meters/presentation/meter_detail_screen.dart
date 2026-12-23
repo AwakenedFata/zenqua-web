@@ -11,6 +11,7 @@ import 'package:zenqua_mobile/core/network/api_client.dart';
 import 'package:zenqua_mobile/core/widgets/baseline_progress_bar.dart';
 import 'package:zenqua_mobile/core/widgets/state_views.dart';
 import 'package:zenqua_mobile/core/widgets/status_badge.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 /// Screen 7b: Water Meter Detail (`/meters/:meterId`).
 class MeterDetailScreen extends ConsumerStatefulWidget {
@@ -165,22 +166,14 @@ class _MeterDetailScreenState extends ConsumerState<MeterDetailScreen> {
                           ),
                         ],
                         const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: <Widget>[
-                            const Text(
-                              '10 Catatan Terakhir',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                            ),
-                            TextButton(
-                              onPressed: () => context.push('/readings?meterId=${m.id}'),
-                              child: const Text('Semua'),
-                            ),
-                          ],
+                        OceanSectionHeader(
+                          title: '10 Catatan Terakhir',
+                          trailing: TextButton(
+                            onPressed: () => context.push('/readings?meterId=${m.id}'),
+                            child: const Text('Semua'),
+                          ),
                         ),
+                        const SizedBox(height: 8),
                         if (_readings.isEmpty)
                           const InfoBanner(
                             tone: BadgeTone.neutral,

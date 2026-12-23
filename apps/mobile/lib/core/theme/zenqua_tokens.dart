@@ -71,7 +71,12 @@ bool isCupertinoPlatform(BuildContext context) {
   return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 }
 
-ThemeData buildZenQuaLightTheme({TargetPlatform? platform}) {
+ThemeData buildZenQuaLightTheme({
+  TargetPlatform? platform,
+  bool unifiedUnderwater = false,
+  bool powerSaver = false,
+}) {
+  final bool translucentChrome = unifiedUnderwater && !powerSaver;
   final ColorScheme scheme = ColorScheme.fromSeed(
     seedColor: ZenQuaTokens.brandPrimary,
     primary: ZenQuaTokens.brandPrimary,
@@ -94,23 +99,24 @@ ThemeData buildZenQuaLightTheme({TargetPlatform? platform}) {
     useMaterial3: true,
     platform: platform,
     colorScheme: scheme,
-    scaffoldBackgroundColor: ZenQuaTokens.surfaceCanvas,
+    scaffoldBackgroundColor: unifiedUnderwater ? Colors.transparent : ZenQuaTokens.surfaceCanvas,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    cupertinoOverrideTheme: const CupertinoThemeData(
+    cupertinoOverrideTheme: CupertinoThemeData(
       brightness: Brightness.light,
       primaryColor: ZenQuaTokens.brandPrimary,
-      scaffoldBackgroundColor: ZenQuaTokens.surfaceCanvas,
-      barBackgroundColor: Color(0xE0FFFFFF),
+      scaffoldBackgroundColor: unifiedUnderwater ? Colors.transparent : ZenQuaTokens.surfaceCanvas,
+      barBackgroundColor: translucentChrome ? const Color(0xE0FFFFFF) : ZenQuaTokens.surfaceElevated,
     ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: ZenQuaTokens.surfaceElevated,
+    appBarTheme: AppBarTheme(
+      backgroundColor: translucentChrome ? const Color(0xECFFFFFF) : ZenQuaTokens.surfaceElevated,
       foregroundColor: ZenQuaTokens.brandDeep,
       elevation: 0,
-      scrolledUnderElevation: 1,
+      scrolledUnderElevation: translucentChrome ? 0 : 1,
       surfaceTintColor: Colors.transparent,
+      shape: const Border(bottom: BorderSide(color: ZenQuaTokens.borderSubtle, width: 0.7)),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: ZenQuaTokens.surfaceElevated,
+      backgroundColor: translucentChrome ? const Color(0xECFFFFFF) : ZenQuaTokens.surfaceElevated,
       indicatorColor: ZenQuaTokens.brandPrimarySoft,
       labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
         (Set<WidgetState> states) => TextStyle(
@@ -129,6 +135,40 @@ ThemeData buildZenQuaLightTheme({TargetPlatform? platform}) {
         ),
       ),
     ),
+    chipTheme: ChipThemeData(
+      backgroundColor: ZenQuaTokens.surfaceElevated,
+      selectedColor: ZenQuaTokens.brandPrimarySoft,
+      secondarySelectedColor: ZenQuaTokens.brandPrimarySoft,
+      side: const BorderSide(color: ZenQuaTokens.borderStrong),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ZenQuaTokens.radiusMd),
+      ),
+      labelStyle: const TextStyle(
+        color: ZenQuaTokens.textPrimary,
+        fontWeight: FontWeight.w600,
+        fontSize: 13.5,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: ZenQuaTokens.brandDeep,
+        fontWeight: FontWeight.w700,
+        fontSize: 13.5,
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? ZenQuaTokens.brandPrimarySoft
+              : ZenQuaTokens.surfaceElevated,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? ZenQuaTokens.brandDeep
+              : ZenQuaTokens.textPrimary,
+        ),
+        side: WidgetStateProperty.all(const BorderSide(color: ZenQuaTokens.borderStrong)),
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 48),
@@ -143,6 +183,7 @@ ThemeData buildZenQuaLightTheme({TargetPlatform? platform}) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(48, 48),
+        backgroundColor: ZenQuaTokens.surfaceElevated,
         foregroundColor: ZenQuaTokens.brandDeep,
         side: const BorderSide(color: ZenQuaTokens.borderStrong),
         shape: RoundedRectangleBorder(

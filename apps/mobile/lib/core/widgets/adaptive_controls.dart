@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:zenqua_mobile/core/theme/zenqua_tokens.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 /// Platform-adaptive confirmation dialog: CupertinoAlertDialog on iOS, Material AlertDialog on Android.
 Future<bool> showAdaptiveConfirmDialog(
@@ -195,19 +196,12 @@ class AdaptiveSectionCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (header != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              cupertino ? header!.toUpperCase() : header!,
-              style: TextStyle(
-                fontSize: cupertino ? 12 : 13.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: cupertino ? 0.5 : 0.1,
-                color: ZenQuaTokens.textSecondary,
-              ),
-            ),
+        if (header != null) ...<Widget>[
+          OceanSectionHeader(
+            title: cupertino ? header!.toUpperCase() : header!,
           ),
+          const SizedBox(height: 8),
+        ],
         Material(
           color: ZenQuaTokens.surfaceElevated,
           shape: RoundedRectangleBorder(

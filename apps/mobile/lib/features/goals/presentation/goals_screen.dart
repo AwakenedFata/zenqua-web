@@ -10,6 +10,7 @@ import 'package:zenqua_mobile/core/theme/zenqua_tokens.dart';
 import 'package:zenqua_mobile/core/widgets/adaptive_controls.dart';
 import 'package:zenqua_mobile/core/widgets/state_views.dart';
 import 'package:zenqua_mobile/core/widgets/status_badge.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 /// Screen 12: Goals / Daily Household Targets (`/goals`).
 class GoalsScreen extends ConsumerStatefulWidget {
@@ -235,10 +236,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Riwayat Target Harian',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
+              const OceanSectionHeader(title: 'Riwayat Target Harian'),
               const SizedBox(height: 8),
               if ((_data?.history ?? <ConsumptionGoalItem>[]).isEmpty)
                 const InfoBanner(

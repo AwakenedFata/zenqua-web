@@ -7,13 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zenqua_mobile/core/auth/auth_controller.dart';
 import 'package:zenqua_mobile/core/theme/zenqua_tokens.dart';
 
-/// Native Flutter FragmentProgram underwater backdrop (DEC-024 Option A Amended, PERF-M-1 & PERF-M-2):
-/// Strictly scoped to Welcome (Screen 1) & Auth (Screens 2-4):
+/// Native Flutter FragmentProgram underwater backdrop (DEC-024 Mobile 1A + 2A):
+/// Mounted once at app root across all screens so route changes never reload shaders:
 /// - Lazily loads FragmentProgram ONLY when Hemat Baterai and Reduce Motion are off
 /// - Reuses ONE FragmentShader instance across frames (zero per-frame native shader allocations)
-/// - Drives CustomPainter via ValueNotifier repaint (zero 30 FPS widget-tree setState rebuilds)
-/// - Accumulates elapsed time by delta so pausing/resuming never freezes animation
-/// - Capped <= 30 FPS (>= 33ms between repaints) with sunlit cerulean gradient fallback
+/// - Drives CustomPainter via ValueNotifier repaint (zero 60/120Hz widget-tree setState rebuilds)
+/// - Runs smooth native VSync frame-rate-independent delta time & pauses on background lifecycle
 class UnderwaterBackdrop extends ConsumerStatefulWidget {
   const UnderwaterBackdrop({
     super.key,
@@ -35,7 +34,7 @@ class _UnderwaterBackdropState extends ConsumerState<UnderwaterBackdrop>
   late final Ticker _ticker;
   final ValueNotifier<int> _frameNotifier = ValueNotifier<int>(0);
   double _timeSec = 0;
-  int _lastTickMs = 0;
+  int _lastTickUs = 0;
   Offset _rippleNorm = const Offset(0.5, 0.5);
   double _rippleStartSec = -10;
   double _rippleEnergy = 0;
@@ -69,11 +68,12 @@ class _UnderwaterBackdropState extends ConsumerState<UnderwaterBackdrop>
   }
 
   void _onTick(Duration elapsed) {
-    final int ms = elapsed.inMilliseconds;
-    final int dtMs = _lastTickMs == 0 ? 33 : (ms - _lastTickMs);
-    if (dtMs < 33) return; // <= 30 FPS Green Computing cap
-    _lastTickMs = ms;
-    _timeSec += (dtMs.clamp(16, 120)) / 1000.0;
+    final int us = elapsed.inMicroseconds;
+    final int dtUs = _lastTickUs == 0 ? 16667 : (us - _lastTickUs);
+    if (dtUs <= 0) return;
+    _lastTickUs = us;
+    final double dtSec = (dtUs / 1000000.0).clamp(0.001, 0.05);
+    _timeSec = (_timeSec + dtSec) % 3600.0;
     _frameNotifier.value += 1;
   }
 
@@ -94,12 +94,12 @@ class _UnderwaterBackdropState extends ConsumerState<UnderwaterBackdrop>
     }
     if (_shouldAnimate) {
       if (!_ticker.isActive) {
-        _lastTickMs = 0;
+        _lastTickUs = 0;
         _ticker.start();
       }
     } else if (_ticker.isActive) {
       _ticker.stop();
-      _lastTickMs = 0;
+      _lastTickUs = 0;
     }
   }
 
@@ -133,13 +133,13 @@ class _UnderwaterBackdropState extends ConsumerState<UnderwaterBackdrop>
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncTicker());
 
-    return GestureDetector(
+    return Listener(
       behavior: HitTestBehavior.translucent,
-      onTapDown: liveShader
-          ? (TapDownDetails details) {
+      onPointerDown: liveShader
+          ? (PointerDownEvent event) {
               final RenderBox? box = context.findRenderObject() as RenderBox?;
               if (box == null || box.size.width <= 0 || box.size.height <= 0) return;
-              final Offset local = box.globalToLocal(details.globalPosition);
+              final Offset local = box.globalToLocal(event.position);
               _rippleNorm = Offset(
                 (local.dx / box.size.width).clamp(0.0, 1.0),
                 (local.dy / box.size.height).clamp(0.0, 1.0),
@@ -221,7 +221,72 @@ class _UnderwaterShaderPainter extends CustomPainter {
   }
 }
 
-/// Luminous Light Apple Liquid Glass container (DEC-024): strictly for floating Welcome/Auth chrome,
+/// Frosted readable section-heading bar over animated underwater backdrop.
+class OceanSectionHeader extends ConsumerWidget {
+  const OceanSectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool powerSaver = ref.watch(authControllerProvider.select((AuthState s) => s.powerSaver));
+    final bool highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final bool solidFallback = powerSaver || highContrast;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: solidFallback
+            ? ZenQuaTokens.surfaceElevated
+            : const Color(0xECFFFFFF),
+        borderRadius: BorderRadius.circular(ZenQuaTokens.radiusLg),
+        border: Border.all(
+          color: solidFallback ? ZenQuaTokens.borderSubtle : ZenQuaTokens.glassUwBorder,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: ZenQuaTokens.brandDeep,
+                  ),
+                ),
+                if (subtitle != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: ZenQuaTokens.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Luminous Light Apple Liquid Glass container (DEC-024): strictly for floating navigation/hero chrome,
 /// with instant solid `#F2FBFF` fallback under Hemat Baterai or high contrast.
 class LuminousGlassPanel extends ConsumerWidget {
   const LuminousGlassPanel({

@@ -345,41 +345,50 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                 ),
               ],
               if (_pagination != null && _pagination!.totalPages > 1)
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: <Widget>[
-                    Text(
-                      'Hal. ${_pagination!.page} / ${_pagination!.totalPages}',
-                      style: const TextStyle(fontSize: 13, color: ZenQuaTokens.textSecondary),
-                    ),
-                    Wrap(
-                      spacing: 8,
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
                       runSpacing: 8,
                       children: <Widget>[
-                        OutlinedButton(
-                          onPressed: _page <= 1
-                              ? null
-                              : () {
-                                  setState(() => _page -= 1);
-                                  unawaited(_load());
-                                },
-                          child: const Text('Sebelumnya'),
+                        Text(
+                          'Hal. ${_pagination!.page} / ${_pagination!.totalPages}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: ZenQuaTokens.textPrimary,
+                          ),
                         ),
-                        OutlinedButton(
-                          onPressed: _page >= _pagination!.totalPages
-                              ? null
-                              : () {
-                                  setState(() => _page += 1);
-                                  unawaited(_load());
-                                },
-                          child: const Text('Berikutnya'),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            OutlinedButton(
+                              onPressed: _page <= 1
+                                  ? null
+                                  : () {
+                                      setState(() => _page -= 1);
+                                      unawaited(_load());
+                                    },
+                              child: const Text('Sebelumnya'),
+                            ),
+                            OutlinedButton(
+                              onPressed: _page >= _pagination!.totalPages
+                                  ? null
+                                  : () {
+                                      setState(() => _page += 1);
+                                      unawaited(_load());
+                                    },
+                              child: const Text('Berikutnya'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
             ],
           ],

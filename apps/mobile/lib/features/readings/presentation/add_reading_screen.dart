@@ -299,132 +299,139 @@ class _AddReadingScreenState extends ConsumerState<AddReadingScreen> {
                       16,
                       24 + MediaQuery.viewInsetsOf(context).bottom,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        if (_receipt != null) ...<Widget>[
-                          InfoBanner(
-                            tone: BadgeTone.success,
-                            title: 'Catatan Meteran Berhasil Disimpan',
-                            message:
-                                '${CopyCatalog.t('reading.totalLitersLabel')}: ${formatLiters(_receipt!.reading.canonicalLiters)}\n'
-                                'Pemantauan: ${_receipt!.baselineLabel}',
-                          ),
-                          const SizedBox(height: 10),
-                          if (_receipt!.triggeredAlertTitle != null) ...<Widget>[
-                            InfoBanner(
-                              tone: BadgeTone.warning,
-                              title: CopyCatalog.t('anomaly.heading'),
-                              message:
-                                  '${CopyCatalog.t('anomaly.statusLabel')} — ${_receipt!.triggeredAlertMessage ?? ''}',
-                              action: OutlinedButton(
-                                onPressed: () => context.push('/alerts'),
-                                child: Text('Lihat ${CopyCatalog.t('anomaly.evidenceTitle')}'),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            if (_receipt != null) ...<Widget>[
+                              InfoBanner(
+                                tone: BadgeTone.success,
+                                title: 'Catatan Meteran Berhasil Disimpan',
+                                message:
+                                    '${CopyCatalog.t('reading.totalLitersLabel')}: ${formatLiters(_receipt!.reading.canonicalLiters)}\n'
+                                    'Pemantauan: ${_receipt!.baselineLabel}',
+                              ),
+                              const SizedBox(height: 10),
+                              if (_receipt!.triggeredAlertTitle != null) ...<Widget>[
+                                InfoBanner(
+                                  tone: BadgeTone.warning,
+                                  title: CopyCatalog.t('anomaly.heading'),
+                                  message:
+                                      '${CopyCatalog.t('anomaly.statusLabel')} — ${_receipt!.triggeredAlertMessage ?? ''}',
+                                  action: OutlinedButton(
+                                    onPressed: () => context.push('/alerts'),
+                                    child: Text('Lihat ${CopyCatalog.t('anomaly.evidenceTitle')}'),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ],
+                            if (_error != null) ...<Widget>[
+                              InfoBanner(tone: BadgeTone.danger, message: _error!),
+                              const SizedBox(height: 12),
+                            ],
+                            DropdownButtonFormField<String>(
+                              initialValue: _selectedMeterId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: 'Pilih Meteran Air'),
+                              items: <DropdownMenuItem<String>>[
+                                for (final WaterMeterItem m in _meters)
+                                  DropdownMenuItem<String>(
+                                    value: m.id,
+                                    child: Text(
+                                      '${m.name} (${m.sourceUnit == 'CUBIC_METER' ? 'm³' : 'L'})',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (String? v) {
+                                if (v == null) return;
+                                setState(() {
+                                  _selectedMeterId = v;
+                                  _error = null;
+                                });
+                                unawaited(_loadMeterDetail(v));
+                              },
+                            ),
+                            if (latest != null) ...<Widget>[
+                              const SizedBox(height: 12),
+                              InfoBanner(
+                                tone: BadgeTone.neutral,
+                                message:
+                                    'Catatan terakhir: ${formatIndonesianNumber(latest.rawValue, maxFractionDigits: 3)} ${latest.rawUnit == 'CUBIC_METER' ? 'm³' : 'L'} (${formatLiters(latest.canonicalLiters)}) pada ${formatShortDateTime(latest.recordedAt, timezone: hh?.timezone ?? 'Asia/Jakarta')}.',
+                              ),
+                            ],
+                            const SizedBox(height: 14),
+                            TextField(
+                              controller: _valueCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                              ),
+                              onChanged: (_) => setState(() {}),
+                              decoration: InputDecoration(
+                                labelText:
+                                    '${CopyCatalog.t('reading.fieldLabel')} (${unit == 'CUBIC_METER' ? 'm³' : 'Liter'})',
+                                hintText: unit == 'CUBIC_METER' ? 'Contoh: 125,450' : 'Contoh: 125450',
+                                helperText: CopyCatalog.t('reading.fieldHint'),
+                                suffixText: unit == 'CUBIC_METER' ? 'm³' : 'L',
                               ),
                             ),
-                            const SizedBox(height: 10),
-                          ],
-                        ],
-                        if (_error != null) ...<Widget>[
-                          InfoBanner(tone: BadgeTone.danger, message: _error!),
-                          const SizedBox(height: 12),
-                        ],
-                        DropdownButtonFormField<String>(
-                          initialValue: _selectedMeterId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(labelText: 'Pilih Meteran Air'),
-                          items: <DropdownMenuItem<String>>[
-                            for (final WaterMeterItem m in _meters)
-                              DropdownMenuItem<String>(
-                                value: m.id,
-                                child: Text(
-                                  '${m.name} (${m.sourceUnit == 'CUBIC_METER' ? 'm³' : 'L'})',
-                                  overflow: TextOverflow.ellipsis,
+                            if (preview.valid && preview.previewLiters != null) ...<Widget>[
+                              const SizedBox(height: 8),
+                              Text(
+                                'Pratinjau ${CopyCatalog.t('reading.totalLitersLabel')}: ${formatIndonesianNumber(preview.previewLiters, maxFractionDigits: 1)} L (1 m³ = 1.000 L)',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: ZenQuaTokens.brandDeep,
+                                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                 ),
                               ),
-                          ],
-                          onChanged: (String? v) {
-                            if (v == null) return;
-                            setState(() {
-                              _selectedMeterId = v;
-                              _error = null;
-                            });
-                            unawaited(_loadMeterDetail(v));
-                          },
-                        ),
-                        if (latest != null) ...<Widget>[
-                          const SizedBox(height: 12),
-                          InfoBanner(
-                            tone: BadgeTone.neutral,
-                            message:
-                                'Catatan terakhir: ${formatIndonesianNumber(latest.rawValue, maxFractionDigits: 3)} ${latest.rawUnit == 'CUBIC_METER' ? 'm³' : 'L'} (${formatLiters(latest.canonicalLiters)}) pada ${formatShortDateTime(latest.recordedAt, timezone: hh?.timezone ?? 'Asia/Jakarta')}.',
-                          ),
-                        ],
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _valueCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText:
-                                '${CopyCatalog.t('reading.fieldLabel')} (${unit == 'CUBIC_METER' ? 'm³' : 'Liter'})',
-                            hintText: unit == 'CUBIC_METER' ? 'Contoh: 125,450' : 'Contoh: 125450',
-                            helperText: CopyCatalog.t('reading.fieldHint'),
-                            suffixText: unit == 'CUBIC_METER' ? 'm³' : 'L',
-                          ),
-                        ),
-                        if (preview.valid && preview.previewLiters != null) ...<Widget>[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Pratinjau ${CopyCatalog.t('reading.totalLitersLabel')}: ${formatIndonesianNumber(preview.previewLiters, maxFractionDigits: 1)} L (1 m³ = 1.000 L)',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: ZenQuaTokens.brandDeep,
-                              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                            ],
+                            const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final DateTime? picked = await pickAdaptiveDateTime(
+                                  context,
+                                  initial: _recordedAt,
+                                  firstDate: DateTime(2020),
+                                  lastDate: DateTime.now().add(const Duration(minutes: 5)),
+                                );
+                                if (picked != null && mounted) {
+                                  setState(() => _recordedAt = picked);
+                                }
+                              },
+                              icon: const Icon(Icons.schedule),
+                              label: Text(
+                                'Waktu: ${formatShortDateTime(_recordedAt.toUtc().toIso8601String(), timezone: hh?.timezone ?? 'Asia/Jakarta')}',
+                              ),
                             ),
-                          ),
-                        ],
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            final DateTime? picked = await pickAdaptiveDateTime(
-                              context,
-                              initial: _recordedAt,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime.now().add(const Duration(minutes: 5)),
-                            );
-                            if (picked != null && mounted) {
-                              setState(() => _recordedAt = picked);
-                            }
-                          },
-                          icon: const Icon(Icons.schedule),
-                          label: Text(
-                            'Waktu: ${formatShortDateTime(_recordedAt.toUtc().toIso8601String(), timezone: hh?.timezone ?? 'Asia/Jakarta')}',
-                          ),
+                            const SizedBox(height: 14),
+                            TextField(
+                              controller: _notesCtrl,
+                              maxLines: 2,
+                              maxLength: 500,
+                              decoration: const InputDecoration(
+                                labelText: 'Catatan Tambahan (Opsional)',
+                                hintText: 'Contoh: Setelah mencuci mobil atau menyiram taman',
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: _submitting ? null : () => _submit(),
+                              child: Text(
+                                _submitting
+                                    ? 'Menyimpan catatan...'
+                                    : CopyCatalog.t('reading.submitCta'),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _notesCtrl,
-                          maxLines: 2,
-                          maxLength: 500,
-                          decoration: const InputDecoration(
-                            labelText: 'Catatan Tambahan (Opsional)',
-                            hintText: 'Contoh: Setelah mencuci mobil atau menyiram taman',
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: _submitting ? null : () => _submit(),
-                          child: Text(
-                            _submitting ? 'Menyimpan catatan...' : CopyCatalog.t('reading.submitCta'),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
       ),

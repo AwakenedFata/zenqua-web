@@ -26,9 +26,9 @@ class AuthChrome extends ConsumerWidget {
     final bool powerSaver = ref.watch(authControllerProvider.select((AuthState s) => s.powerSaver));
 
     return Scaffold(
-      body: UnderwaterBackdrop(
-        child: SafeArea(
-          child: SingleChildScrollView(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
               18,
               12,
@@ -133,7 +133,6 @@ class AuthChrome extends ConsumerWidget {
               ),
             ),
           ),
-        ),
       ),
     );
   }

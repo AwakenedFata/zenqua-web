@@ -147,92 +147,97 @@ class _MeterFormScreenState extends ConsumerState<MeterFormScreen> {
                       16,
                       24 + MediaQuery.viewInsetsOf(context).bottom,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        if (_error != null) ...<Widget>[
-                          InfoBanner(tone: BadgeTone.danger, message: _error!),
-                          const SizedBox(height: 14),
-                        ],
-                        TextField(
-                          controller: _nameCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Nama Meteran',
-                            hintText: 'Contoh: Meteran PDAM Utama atau Meteran Taman',
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _locCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Lokasi (Opsional)',
-                            hintText: 'Contoh: Halaman Depan',
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        DropdownButtonFormField<String>(
-                          initialValue: _sourceUnit,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: 'Satuan pada Meteran',
-                            helperText: unitLocked
-                                ? 'Satuan terkunci karena meteran sudah memiliki $_readingsCount catatan.'
-                                : 'Satuan akan terkunci otomatis setelah catatan pertama disimpan.',
-                          ),
-                          items: const <DropdownMenuItem<String>>[
-                            DropdownMenuItem<String>(
-                              value: 'CUBIC_METER',
-                              child: Text(
-                                'Meter Kubik (m³ — umum pada PDAM)',
-                                overflow: TextOverflow.ellipsis,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            if (_error != null) ...<Widget>[
+                              InfoBanner(tone: BadgeTone.danger, message: _error!),
+                              const SizedBox(height: 14),
+                            ],
+                            TextField(
+                              controller: _nameCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Nama Meteran',
+                                hintText: 'Contoh: Meteran PDAM Utama atau Meteran Taman',
                               ),
                             ),
-                            DropdownMenuItem<String>(
-                              value: 'LITER',
-                              child: Text('Liter (L)', overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 14),
+                            TextField(
+                              controller: _locCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Lokasi (Opsional)',
+                                hintText: 'Contoh: Halaman Depan',
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            DropdownButtonFormField<String>(
+                              initialValue: _sourceUnit,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Satuan pada Meteran',
+                                helperText: unitLocked
+                                    ? 'Satuan terkunci karena meteran sudah memiliki $_readingsCount catatan.'
+                                    : 'Satuan akan terkunci otomatis setelah catatan pertama disimpan.',
+                              ),
+                              items: const <DropdownMenuItem<String>>[
+                                DropdownMenuItem<String>(
+                                  value: 'CUBIC_METER',
+                                  child: Text(
+                                    'Meter Kubik (m³ — umum pada PDAM)',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                DropdownMenuItem<String>(
+                                  value: 'LITER',
+                                  child: Text('Liter (L)', overflow: TextOverflow.ellipsis),
+                                ),
+                              ],
+                              onChanged: unitLocked
+                                  ? null
+                                  : (String? v) {
+                                      if (v != null) setState(() => _sourceUnit = v);
+                                    },
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              CopyCatalog.t('meter.aggregationQuestion'),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: ZenQuaTokens.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _RoleChoiceCard(
+                              selected: _contributes,
+                              title: 'Belum — ${CopyCatalog.t('meter.primaryLabel')}',
+                              subtitle:
+                                  '${CopyCatalog.t('meter.primaryHint')}. Pilih untuk sumber utama seperti PDAM atau sumur terpisah.',
+                              onTap: () => setState(() => _contributes = true),
+                            ),
+                            const SizedBox(height: 10),
+                            _RoleChoiceCard(
+                              selected: !_contributes,
+                              title: 'Sudah — ${CopyCatalog.t('meter.additionalLabel')}',
+                              subtitle:
+                                  '${CopyCatalog.t('meter.additionalHint')}. Pilih untuk cabang taman, kos-kosan, atau lantai atas.',
+                              onTap: () => setState(() => _contributes = false),
+                            ),
+                            const SizedBox(height: 20),
+                            FilledButton(
+                              onPressed: _submitting ? null : _submit,
+                              child: Text(
+                                _submitting
+                                    ? 'Menyimpan...'
+                                    : (widget.isEdit ? CopyCatalog.t('action.save') : 'Simpan Meteran'),
+                              ),
                             ),
                           ],
-                          onChanged: unitLocked
-                              ? null
-                              : (String? v) {
-                                  if (v != null) setState(() => _sourceUnit = v);
-                                },
                         ),
-                        const SizedBox(height: 18),
-                        Text(
-                          CopyCatalog.t('meter.aggregationQuestion'),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: ZenQuaTokens.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        _RoleChoiceCard(
-                          selected: _contributes,
-                          title: 'Belum — ${CopyCatalog.t('meter.primaryLabel')}',
-                          subtitle:
-                              '${CopyCatalog.t('meter.primaryHint')}. Pilih untuk sumber utama seperti PDAM atau sumur terpisah.',
-                          onTap: () => setState(() => _contributes = true),
-                        ),
-                        const SizedBox(height: 10),
-                        _RoleChoiceCard(
-                          selected: !_contributes,
-                          title: 'Sudah — ${CopyCatalog.t('meter.additionalLabel')}',
-                          subtitle:
-                              '${CopyCatalog.t('meter.additionalHint')}. Pilih untuk cabang taman, kos-kosan, atau lantai atas.',
-                          onTap: () => setState(() => _contributes = false),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _submitting ? null : _submit,
-                          child: Text(
-                            _submitting
-                                ? 'Menyimpan...'
-                                : (widget.isEdit ? CopyCatalog.t('action.save') : 'Simpan Meteran'),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
       ),

@@ -12,6 +12,7 @@ import 'package:zenqua_mobile/core/theme/zenqua_tokens.dart';
 import 'package:zenqua_mobile/core/widgets/baseline_progress_bar.dart';
 import 'package:zenqua_mobile/core/widgets/state_views.dart';
 import 'package:zenqua_mobile/core/widgets/status_badge.dart';
+import 'package:zenqua_mobile/core/widgets/underwater_backdrop.dart';
 
 /// Screen 7: Water Meters List (`/meters` — Tab 2 `Meteran`).
 class MetersScreen extends ConsumerStatefulWidget {
@@ -225,24 +226,16 @@ class _MetersScreenState extends ConsumerState<MetersScreen> {
                 onCtaPressed: isOwner ? () => context.push('/meters/new') : null,
               )
             else ...<Widget>[
-              Text(
-                '${CopyCatalog.t('meter.primaryLabel')} (${primary.length})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              Text(
-                '${CopyCatalog.t('meter.primaryHint')} pada grafik dan ringkasan.',
-                style: const TextStyle(fontSize: 13, color: ZenQuaTokens.textSecondary),
+              OceanSectionHeader(
+                title: '${CopyCatalog.t('meter.primaryLabel')} (${primary.length})',
+                subtitle: '${CopyCatalog.t('meter.primaryHint')} pada grafik dan ringkasan.',
               ),
               const SizedBox(height: 10),
               for (final WaterMeterItem m in primary) _buildMeterCard(m, isOwner),
               const SizedBox(height: 8),
-              Text(
-                '${CopyCatalog.t('meter.additionalLabel')} (${additional.length})',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              Text(
-                '${CopyCatalog.t('meter.additionalHint')}.',
-                style: const TextStyle(fontSize: 13, color: ZenQuaTokens.textSecondary),
+              OceanSectionHeader(
+                title: '${CopyCatalog.t('meter.additionalLabel')} (${additional.length})',
+                subtitle: '${CopyCatalog.t('meter.additionalHint')}.',
               ),
               const SizedBox(height: 10),
               if (additional.isEmpty)
