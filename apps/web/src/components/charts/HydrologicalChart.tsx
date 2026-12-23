@@ -116,7 +116,12 @@ export function HydrologicalChart({
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`${title} untuk ${series.length} hari`}
-          style={{ width: '100%', height: 'auto', minWidth: 320, display: 'block' }}
+          style={{
+            width: '100%',
+            height: 'auto',
+            minWidth: series.length > 14 ? 460 : series.length > 7 ? 320 : 256,
+            display: 'block',
+          }}
         >
           <defs>
             <pattern

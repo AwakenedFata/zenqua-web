@@ -180,7 +180,7 @@ function ReadingsHistoryContent() {
         </div>
 
         <section className="card" aria-label="Filter riwayat catatan">
-          <div className="grid-3">
+          <div className="filter-grid">
             <div className="field">
               <label htmlFor="filter-meter" className="field-label">
                 Meteran Air
@@ -307,7 +307,7 @@ function ReadingsHistoryContent() {
                           </td>
                           <td data-label="Catatan">{r.notes ?? '—'}</td>
                           <td data-label="Aksi">
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <div className="td-actions">
                               {canEdit && (
                                 <button
                                   type="button"

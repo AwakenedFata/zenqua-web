@@ -107,15 +107,7 @@ export default function MeterDetailPage() {
                     {meter.isActive ? 'Aktif' : 'Nonaktif'}
                   </StatusBadge>
                 </div>
-                <dl
-                  style={{
-                    margin: 0,
-                    display: 'grid',
-                    gridTemplateColumns: 'auto 1fr',
-                    gap: '8px 16px',
-                    fontSize: '0.9375rem',
-                  }}
-                >
+                <dl className="kv-dl">
                   <dt style={{ color: 'var(--text-secondary)' }}>Lokasi</dt>
                   <dd style={{ margin: 0, fontWeight: 600 }}>{meter.locationLabel ?? '—'}</dd>
                   <dt style={{ color: 'var(--text-secondary)' }}>Satuan Meteran</dt>

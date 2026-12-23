@@ -22,8 +22,8 @@ export function AuthChrome({
 
   return (
     <UnderwaterBackdrop variant="auth">
-      <div className="landing-nav-wrap">
-        <header className="landing-nav glass-uw-nav">
+      <div className="landing-nav-wrap auth-nav-wrap">
+        <header className="landing-nav landing-nav-auth glass-uw-nav">
           <Link href="/" className="brand-lockup">
             <span className="brand-mark">
               <WaterDropIcon />
@@ -31,16 +31,17 @@ export function AuthChrome({
             <span>{t('brand.productName')}</span>
           </Link>
 
-          <div className="landing-nav-actions">
-            <button
-              type="button"
-              className="btn btn-sm glass-uw-btn btn-uw-glass"
-              aria-pressed={powerSaver}
-              onClick={togglePowerSaver}
-            >
-              <LeafBatteryIcon />
-              <span>{powerSaver ? t('powerSaver.activeLabel') : t('powerSaver.toggleLabel')}</span>
-            </button>
+          <button
+            type="button"
+            className="btn btn-sm glass-uw-btn btn-uw-glass landing-nav-power"
+            aria-pressed={powerSaver}
+            onClick={togglePowerSaver}
+          >
+            <LeafBatteryIcon />
+            <span>{powerSaver ? t('powerSaver.activeLabel') : t('powerSaver.toggleLabel')}</span>
+          </button>
+
+          <div className="landing-nav-actions landing-nav-actions-single">
             <Link href="/" className="btn btn-sm glass-uw-btn btn-uw-glass">
               Kembali ke Beranda
             </Link>

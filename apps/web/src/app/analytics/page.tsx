@@ -258,7 +258,7 @@ export default function AnalyticsReportPage() {
             </button>
           </div>
 
-          <div className="grid-3">
+          <div className={customMode ? 'filter-grid' : 'filter-single-col'}>
             <div className="field">
               <label htmlFor="report-meter-scope" className="field-label">
                 Cakupan Meteran
@@ -419,12 +419,16 @@ export default function AnalyticsReportPage() {
                     {a.perMeterBreakdown.map((row) => (
                       <tr key={row.waterMeterId}>
                         <td data-label="Meteran">
-                          <strong>{row.meterName}</strong>
-                          {row.locationLabel && (
-                            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                              {row.locationLabel}
-                            </div>
-                          )}
+                          <div className="td-value-stack">
+                            <strong>{row.meterName}</strong>
+                            {row.locationLabel && (
+                              <div
+                                style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}
+                              >
+                                {row.locationLabel}
+                              </div>
+                            )}
+                          </div>
                         </td>
                         <td data-label="Peran">
                           <StatusBadge

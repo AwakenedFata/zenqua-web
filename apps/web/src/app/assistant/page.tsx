@@ -261,7 +261,10 @@ export default function AssistantPage() {
         ) : (
           <div className="grid-12" style={{ alignItems: 'start' }}>
             {/* Sessions column */}
-            <aside className="col-4 card stack" aria-label="Riwayat percakapan Tirta AI">
+            <aside
+              className="col-4 card stack assistant-sessions-aside"
+              aria-label="Riwayat percakapan Tirta AI"
+            >
               <div
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
               >
@@ -272,10 +275,10 @@ export default function AssistantPage() {
               </div>
               {sessions.length === 0 ? (
                 <p className="kpi-meta" style={{ margin: 0 }}>
-                  Belum ada percakapan. Pilih contoh pertanyaan atau ketik pertanyaan Anda di kanan.
+                  Belum ada percakapan. Pilih contoh pertanyaan atau ketik pertanyaan Anda di bawah.
                 </p>
               ) : (
-                <div className="stack" style={{ gap: 8 }}>
+                <div className="stack assistant-sessions-list" style={{ gap: 8 }}>
                   {sessions.map((s) => {
                     const isActive = s.id === activeSessionId;
                     return (
@@ -333,12 +336,11 @@ export default function AssistantPage() {
             {/* Active Conversation & Composer */}
             <section className="col-8 card stack" aria-label="Percakapan Tirta AI">
               <div
-                className="stack"
+                className="stack assistant-chat-log"
                 role="log"
                 aria-live="polite"
                 aria-label="Daftar pesan Tirta AI"
                 tabIndex={0}
-                style={{ maxHeight: 460, overflowY: 'auto', paddingRight: 4 }}
               >
                 {loadingMessages ? (
                   <LoadingCardSkeleton rows={3} />
@@ -356,16 +358,9 @@ export default function AssistantPage() {
                         <button
                           key={topic}
                           type="button"
-                          className="card-subtle"
+                          className="card-subtle topic-chip-btn"
                           disabled={sending}
                           onClick={() => void submitPrompt(topic)}
-                          style={{
-                            padding: 14,
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            fontSize: '0.9rem',
-                            color: 'var(--text-primary)',
-                          }}
                         >
                           &ldquo;{topic}&rdquo;
                         </button>
@@ -378,17 +373,12 @@ export default function AssistantPage() {
                     return (
                       <div
                         key={m.id}
+                        className="assistant-bubble"
                         style={{
                           alignSelf: isUser ? 'flex-end' : 'flex-start',
-                          maxWidth: '88%',
-                          padding: '12px 14px',
-                          borderRadius: 'var(--radius-md)',
                           background: isUser ? 'var(--brand-primary)' : 'var(--surface-subtle)',
                           color: isUser ? '#FFFFFF' : 'var(--text-primary)',
                           border: isUser ? 'none' : '1px solid var(--border-subtle)',
-                          whiteSpace: 'pre-wrap',
-                          fontSize: '0.9375rem',
-                          lineHeight: 1.55,
                         }}
                       >
                         {isUser && <span className="sr-only">Anda: </span>}

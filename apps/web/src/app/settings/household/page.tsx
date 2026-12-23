@@ -242,14 +242,7 @@ export default function HouseholdSettingsPage() {
               {!isOwner ? (
                 <>
                   <OwnerOnlyNotice />
-                  <dl
-                    style={{
-                      margin: 0,
-                      display: 'grid',
-                      gridTemplateColumns: 'auto 1fr',
-                      gap: '8px 16px',
-                    }}
-                  >
+                  <dl className="kv-dl">
                     <dt style={{ color: 'var(--text-secondary)' }}>Nama Rumah</dt>
                     <dd style={{ margin: 0, fontWeight: 600 }}>{household.name}</dd>
                     <dt style={{ color: 'var(--text-secondary)' }}>Zona Waktu</dt>
@@ -317,7 +310,10 @@ export default function HouseholdSettingsPage() {
                       return (
                         <tr key={m.membershipId}>
                           <td data-label="Nama">
-                            <strong>{m.displayName}</strong> {isSelf ? '(Anda)' : ''}
+                            <span>
+                              <strong>{m.displayName}</strong>
+                              {isSelf ? ' (Anda)' : ''}
+                            </span>
                           </td>
                           <td data-label="Peran">
                             <StatusBadge
@@ -332,7 +328,7 @@ export default function HouseholdSettingsPage() {
                           </td>
                           {isOwner && (
                             <td data-label="Aksi">
-                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              <div className="td-actions">
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"
@@ -392,11 +388,7 @@ export default function HouseholdSettingsPage() {
                   </div>
                 )}
 
-                <form
-                  className="grid-3"
-                  onSubmit={handleCreateInvite}
-                  style={{ alignItems: 'end' }}
-                >
+                <form className="invite-form-grid" onSubmit={handleCreateInvite}>
                   <div className="field">
                     <label htmlFor="inv-email" className="field-label">
                       Email Penerima (Opsional)

@@ -237,14 +237,14 @@ export default function HelpPage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--surface-canvas)' }}>
-      <header className="app-topbar glass-light">
+      <header className="app-topbar glass-light help-public-topbar">
         <Link href="/" className="brand-lockup">
           <span className="brand-mark brand-mark-teal">
             <WaterDropIcon />
           </span>
           <span>{t('brand.productName')}</span>
         </Link>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link href="/" className="btn btn-secondary btn-sm">
             Beranda
           </Link>

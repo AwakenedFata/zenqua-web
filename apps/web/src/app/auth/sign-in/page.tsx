@@ -81,7 +81,15 @@ export default function SignInPage() {
         </div>
 
         <div className="field">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+              flexWrap: 'wrap',
+            }}
+          >
             <label htmlFor="signin-password" className="field-label">
               Kata Sandi
             </label>
@@ -89,12 +97,13 @@ export default function SignInPage() {
               Lupa kata sandi?
             </Link>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
             <input
               id="signin-password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               className="input"
+              style={{ flex: 1, minWidth: 0 }}
               placeholder="Masukkan kata sandi"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -103,6 +112,7 @@ export default function SignInPage() {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              style={{ flexShrink: 0 }}
               aria-pressed={showPassword}
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
               onClick={() => setShowPassword((prev) => !prev)}

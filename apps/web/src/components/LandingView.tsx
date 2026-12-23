@@ -2,7 +2,7 @@
 
 import { t } from '@zenqua/copy-catalog';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { HydrologicalChart } from '../components/charts/HydrologicalChart';
 import { LeafBatteryIcon, WaterDropIcon } from '../components/ui/Icons';
@@ -82,6 +82,23 @@ const SAMPLE_ANOMALY_DATES = new Set(['2026-12-06']);
 export function LandingView() {
   const { status, powerSaver, togglePowerSaver } = useAuth();
   const [waterMode, setWaterMode] = useState<UnderwaterMode>('fallback');
+  const navWrapRef = useRef<HTMLDivElement | null>(null);
+  const [navClearancePx, setNavClearancePx] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = navWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const syncHeight = () => {
+      const measured = Math.ceil(el.getBoundingClientRect().height);
+      if (measured > 0) {
+        setNavClearancePx(measured + 20);
+      }
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const modeNotice =
     waterMode === 'power-saver'
@@ -100,7 +117,7 @@ export function LandingView() {
         Lewati ke konten utama
       </a>
 
-      <div className="landing-nav-wrap">
+      <div ref={navWrapRef} className="landing-nav-wrap">
         <header className="landing-nav glass-uw-nav">
           <Link href="/" className="brand-lockup">
             <span className="brand-mark">
@@ -109,19 +126,19 @@ export function LandingView() {
             <span>{t('brand.productName')}</span>
           </Link>
 
-          <nav className="landing-nav-actions" aria-label="Navigasi beranda">
-            <button
-              type="button"
-              className="btn btn-sm glass-uw-btn btn-uw-glass"
-              aria-pressed={powerSaver}
-              onClick={togglePowerSaver}
-            >
-              <LeafBatteryIcon />
-              <span>{powerSaver ? t('powerSaver.activeLabel') : t('powerSaver.toggleLabel')}</span>
-            </button>
+          <button
+            type="button"
+            className="btn btn-sm glass-uw-btn btn-uw-glass landing-nav-power"
+            aria-pressed={powerSaver}
+            onClick={togglePowerSaver}
+          >
+            <LeafBatteryIcon />
+            <span>{powerSaver ? t('powerSaver.activeLabel') : t('powerSaver.toggleLabel')}</span>
+          </button>
 
+          <nav className="landing-nav-actions" aria-label="Navigasi beranda">
             {isSignedIn ? (
-              <Link href="/dashboard" className="btn btn-sm btn-uw-primary">
+              <Link href="/dashboard" className="btn btn-sm btn-uw-primary landing-nav-cta-full">
                 Buka Ringkasan Air
               </Link>
             ) : (
@@ -138,7 +155,15 @@ export function LandingView() {
         </header>
       </div>
 
-      <main id="main-content" tabIndex={-1}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        style={
+          navClearancePx !== null
+            ? ({ '--landing-nav-clearance': `${navClearancePx}px` } as CSSProperties)
+            : undefined
+        }
+      >
         <UnderwaterBackdrop variant="landing" onModeChange={setWaterMode}>
           <section className="landing-hero-wrap" aria-labelledby="landing-heading">
             <div className="landing-hero-card glass-uw-hero">
@@ -196,7 +221,7 @@ export function LandingView() {
                 </StatusBadge>
               </div>
 
-              <div className="grid-2" style={{ marginBottom: 14 }}>
+              <div className="preview-kpi-grid" style={{ marginBottom: 14 }}>
                 <div className="card-subtle" style={{ padding: 12 }}>
                   <p className="kpi-label">Rata-rata Harian</p>
                   <p className="kpi-value tabular" style={{ fontSize: '1.375rem' }}>

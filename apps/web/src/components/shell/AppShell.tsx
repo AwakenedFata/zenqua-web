@@ -81,7 +81,7 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
 
   if (status === 'loading') {
     return (
-      <div style={{ maxWidth: 960, margin: '40px auto', padding: '0 20px' }}>
+      <div className="app-standalone-wide">
         <LoadingCardSkeleton rows={4} />
       </div>
     );
@@ -89,7 +89,7 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
 
   if (status === 'unauthenticated') {
     return (
-      <div style={{ maxWidth: 520, margin: '48px auto', padding: '0 20px' }}>
+      <div className="app-standalone-narrow">
         <div className="card">
           <h1 className="card-title">Mengalihkan ke halaman masuk...</h1>
           <p className="card-desc">Silakan masuk untuk membuka data air rumah tangga Anda.</p>
@@ -105,7 +105,7 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
 
   if (authError && households.length === 0) {
     return (
-      <div style={{ maxWidth: 560, margin: '48px auto', padding: '0 20px' }}>
+      <div className="app-standalone-narrow">
         <ErrorBannerView message={authError} onRetry={() => void refreshMe()} />
       </div>
     );
@@ -113,7 +113,7 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
 
   if (requireHousehold && households.length === 0) {
     return (
-      <div style={{ maxWidth: 520, margin: '48px auto', padding: '0 20px' }}>
+      <div className="app-standalone-narrow">
         <div className="card">
           <h1 className="card-title">Siapkan Rumah Tangga Anda</h1>
           <p className="card-desc">
@@ -231,7 +231,7 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
             <div className="topbar-right">
               <button
                 type="button"
-                className="btn btn-secondary btn-sm btn-pill"
+                className="btn btn-secondary btn-sm btn-pill topbar-power-btn"
                 aria-pressed={powerSaver}
                 aria-label={powerSaver ? t('powerSaver.activeLabel') : t('powerSaver.toggleLabel')}
                 onClick={togglePowerSaver}
@@ -243,9 +243,12 @@ export function AppShell({ children, requireHousehold = true }: AppShellProps) {
                 </span>
               </button>
 
-              <Link href="/readings/new" className="btn btn-primary btn-sm">
+              <Link href="/readings/new" className="btn btn-primary btn-sm topbar-cta">
                 <PlusIcon />
-                <span>{t('reading.addCta')}</span>
+                <span className="topbar-cta-full">{t('reading.addCta')}</span>
+                <span className="topbar-cta-short" aria-hidden="true">
+                  Catat
+                </span>
               </Link>
             </div>
           </header>

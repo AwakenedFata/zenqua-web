@@ -170,8 +170,8 @@ export default function DashboardPage() {
 
             <div className="dashboard-grid">
               {/* Left 8 columns: KPI strip + Hydrological Chart */}
-              <div className="stack-lg">
-                <section aria-label="Ringkasan angka utama" className="grid-3">
+              <div className="dashboard-main stack-lg">
+                <section aria-label="Ringkasan angka utama" className="dashboard-kpi-grid">
                   {/* Card 1: Total & Daily Average */}
                   <div className="card">
                     <div

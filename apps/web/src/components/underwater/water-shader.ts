@@ -246,7 +246,7 @@ export function mountUnderwaterShader(
   let isVisible = true;
   let isTabActive = !document.hidden;
   let rafId = 0;
-  let lastFrame = 0;
+  let lastFrame = -33;
   const startTime = performance.now();
 
   let pointerX = 0.5;
@@ -320,12 +320,25 @@ export function mountUnderwaterShader(
       gl = null;
     }
 
-    if (!gl) return;
+    if (!gl || gl.isContextLost()) {
+      gl = null;
+      return;
+    }
     const vs = compile(gl, gl.VERTEX_SHADER, VERT_SRC);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
-    if (!vs || !fs) return;
+    if (!vs || !fs) {
+      gl = null;
+      canvas.width = 0;
+      canvas.height = 0;
+      return;
+    }
     const prog = gl.createProgram();
-    if (!prog) return;
+    if (!prog) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl = null;
+      return;
+    }
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
@@ -347,6 +360,9 @@ export function mountUnderwaterShader(
       resize();
     } else {
       gl.deleteProgram(prog);
+      gl = null;
+      canvas.width = 0;
+      canvas.height = 0;
     }
   };
 
@@ -443,6 +459,10 @@ export function mountUnderwaterShader(
     ev.preventDefault();
     stopLoop();
     webglReady = false;
+    program = null;
+    gl = null;
+    canvas.width = 0;
+    canvas.height = 0;
     syncMode();
   };
 
@@ -484,10 +504,10 @@ export function mountUnderwaterShader(
       io?.disconnect();
       if (gl) {
         if (program) {
+          gl.useProgram(null);
           gl.deleteProgram(program);
           program = null;
         }
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
         gl = null;
       }
       canvas.width = 0;
