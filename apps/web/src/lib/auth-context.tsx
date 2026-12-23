@@ -17,6 +17,7 @@ import {
   type UserProfile,
   ZenQuaApiClient,
 } from './api-client';
+import type { UnderwaterMode } from '../components/underwater/water-shader';
 import {
   loadStoredSession,
   refreshAuthSession,
@@ -91,6 +92,8 @@ interface AuthContextValue {
   powerSaver: boolean;
   setPowerSaver: (enabled: boolean) => void;
   togglePowerSaver: () => void;
+  waterMode: UnderwaterMode;
+  setWaterMode: (mode: UnderwaterMode) => void;
   setActiveHouseholdId: (householdId: string) => void;
   applySession: (session: AuthSession) => Promise<MeResponse | null>;
   refreshMe: () => Promise<MeResponse | null>;
@@ -106,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [households, setHouseholds] = useState<UserHouseholdSummary[]>([]);
   const [activeHouseholdId, setActiveHouseholdIdState] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [waterMode, setWaterMode] = useState<UnderwaterMode>('fallback');
 
   const powerSaver = useSyncExternalStore(subscribePowerSaver, readPowerSaverClient, () => false);
 
@@ -270,6 +274,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       powerSaver,
       setPowerSaver,
       togglePowerSaver,
+      waterMode,
+      setWaterMode,
       setActiveHouseholdId,
       applySession,
       refreshMe,
@@ -286,6 +292,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       powerSaver,
       setPowerSaver,
       togglePowerSaver,
+      waterMode,
+      setWaterMode,
       setActiveHouseholdId,
       applySession,
       refreshMe,

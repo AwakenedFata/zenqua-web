@@ -6,7 +6,6 @@ import { type ReactNode } from 'react';
 import { useAuth } from '../../lib/auth-context';
 import { getWebPublicEnv } from '../../lib/env';
 import { InfoCircleIcon, LeafBatteryIcon, WaterDropIcon } from '../ui/Icons';
-import { UnderwaterBackdrop } from '../underwater/UnderwaterBackdrop';
 
 export function AuthChrome({
   title,
@@ -21,7 +20,7 @@ export function AuthChrome({
   const env = getWebPublicEnv();
 
   return (
-    <UnderwaterBackdrop variant="auth">
+    <div className="underwater-stage-auth">
       <div className="landing-nav-wrap auth-nav-wrap">
         <header className="landing-nav landing-nav-auth glass-uw-nav">
           <Link href="/" className="brand-lockup">
@@ -71,6 +70,6 @@ export function AuthChrome({
           {children}
         </div>
       </main>
-    </UnderwaterBackdrop>
+    </div>
   );
 }

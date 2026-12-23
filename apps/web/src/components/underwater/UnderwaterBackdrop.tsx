@@ -1,36 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAuth } from '../../lib/auth-context';
-import {
-  mountUnderwaterShader,
-  type UnderwaterController,
-  type UnderwaterMode,
-} from './water-shader';
+import { mountUnderwaterShader, type UnderwaterController } from './water-shader';
 
-interface UnderwaterBackdropProps {
-  children: ReactNode;
-  variant?: 'landing' | 'auth';
-  onModeChange?: (mode: UnderwaterMode) => void;
-}
-
-export function UnderwaterBackdrop({
-  children,
-  variant = 'landing',
-  onModeChange,
-}: UnderwaterBackdropProps) {
-  const { powerSaver } = useAuth();
+/**
+ * Single root-mounted fixed WebGL2 underwater backdrop shared across all Web routes
+ * (DEC-024 Second Amendment: avoids route-change shader recompilation & stutter).
+ */
+export function UnderwaterBackdrop() {
+  const { powerSaver, waterMode, setWaterMode } = useAuth();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<UnderwaterController | null>(null);
-  const onModeChangeRef = useRef(onModeChange);
-  const [mode, setMode] = useState<UnderwaterMode>('fallback');
+  const initialPowerSaverRef = useRef(powerSaver);
+  const setWaterModeRef = useRef(setWaterMode);
 
   useEffect(() => {
-    onModeChangeRef.current = onModeChange;
-  }, [onModeChange]);
-
-  const initialPowerSaverRef = useRef(powerSaver);
+    setWaterModeRef.current = setWaterMode;
+  }, [setWaterMode]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -42,8 +30,7 @@ export function UnderwaterBackdrop({
       container,
       initialPowerSaverRef.current,
       (nextMode) => {
-        setMode(nextMode);
-        onModeChangeRef.current?.(nextMode);
+        setWaterModeRef.current(nextMode);
       },
     );
     controllerRef.current = ctrl;
@@ -61,12 +48,12 @@ export function UnderwaterBackdrop({
   return (
     <div
       ref={containerRef}
-      data-water-mode={mode}
-      className={variant === 'auth' ? 'underwater-stage underwater-stage-auth' : 'underwater-stage'}
+      data-water-mode={waterMode}
+      className="underwater-fixed-backdrop no-print"
+      aria-hidden="true"
     >
-      <div className="underwater-fallback" aria-hidden="true" />
-      <canvas ref={canvasRef} className="underwater-canvas" aria-hidden="true" />
-      <div className="underwater-content">{children}</div>
+      <div className="underwater-fallback" />
+      <canvas ref={canvasRef} className="underwater-canvas" />
     </div>
   );
 }

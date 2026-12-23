@@ -1,11 +1,10 @@
 /**
- * ZenQua Single-Pass Raw WebGL2 Underwater Shader (DEC-024 Amended: <= 8 KB gzipped).
- * Optical anatomy calibrated to `underwater.avif`:
- *  - Upper ~34%: Glossy underside of sunlit ocean waves (Snell's law + TIR cobalt troughs)
- *  - Mid ~24%: Luminous cerulean midwater with feathered diagonal volumetric god rays
- *  - Lower ~42%: Receding sunlit coral-sand seabed with Beer-Lambert depth absorption
- *    and dual-scale domain-warped Voronoi caustic filaments + chromatic dispersion
- *  - Interactive pointer wake & click ripple refraction; capped <= 30 FPS & DPR <= 1.5.
+ * ZenQua Single-Pass Raw WebGL2 Underwater Shader (DEC-024 Second Amendment: <= 8 KB gzipped).
+ * Super-optimized mobile/desktop smoothmax optics calibrated to `underwater.avif`:
+ *  - Viewport-fixed full-bleed backdrop across the web app (zero route-change WebGL reloads)
+ *  - Single-pass analytical trochoidal wave normals (no 3x finite differences or fbm3 loops)
+ *  - Single 3x3 F2-F1 cellular caustic web + analytical cross-caustic lattice & edge prism shift
+ *  - Frame-rate-independent native VSync animation + adaptive mobile DPR & thermal scaler
  */
 
 const VERT_SRC = `#version 300 es
@@ -40,93 +39,118 @@ float hash21(vec2 p) {
   return fract(p.x * p.y);
 }
 
-float vnoise(vec2 p) {
+vec3 noised(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-    u.y
+  vec2 du = 6.0 * f * (1.0 - f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  float k1 = b - a;
+  float k2 = c - a;
+  float k4 = a - b - c + d;
+  return vec3(
+    a + k1 * u.x + k2 * u.y + k4 * u.x * u.y,
+    (k1 + k4 * u.y) * du.x,
+    (k2 + k4 * u.x) * du.y
   );
 }
 
-float fbm3(vec2 p) {
-  float v = 0.0;
-  float a = 0.52;
-  mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
-  for (int i = 0; i < 3; i++) {
-    v += a * (vnoise(p) - 0.5);
-    p = m * p * 2.04 + vec2(13.1, 7.7);
-    a *= 0.5;
-  }
-  return v;
+// Single-pass analytical trochoidal swells + dual-octave value-noise ripples (exact derivatives, 0 finite-diff loops)
+vec3 waveSurface(vec2 p, float t) {
+  vec2 q = p + vec2(sin(p.y * 0.9 + t * 0.55), cos(p.x * 0.8 - t * 0.48)) * 0.25;
+  float h = 0.0;
+  vec2 g = vec2(0.0);
+
+  vec2 k1 = vec2(1.45, 0.92);
+  float u1 = dot(q, k1) + t * 1.15;
+  float s1 = 0.5 + 0.5 * sin(u1);
+  float w1 = s1 * s1;
+  h += (w1 - 0.38) * 0.42;
+  g += k1 * (s1 * cos(u1) * 0.42);
+
+  vec2 k2 = vec2(-1.28, 1.56);
+  float u2 = dot(q, k2) - t * 0.95;
+  float s2 = 0.5 + 0.5 * sin(u2);
+  float w2 = s2 * s2;
+  h += (w2 - 0.38) * 0.34;
+  g += k2 * (s2 * cos(u2) * 0.34);
+
+  vec2 k3 = vec2(2.35, -1.75);
+  float u3 = dot(q, k3) + t * 1.48;
+  float s3 = 0.5 + 0.5 * sin(u3);
+  float w3 = s3 * s3;
+  h += (w3 - 0.38) * 0.19;
+  g += k3 * (s3 * cos(u3) * 0.19);
+
+  vec2 k4 = vec2(-2.85, -1.90);
+  float u4 = dot(q, k4) - t * 1.32;
+  float s4 = 0.5 + 0.5 * sin(u4);
+  float w4 = s4 * s4;
+  h += (w4 - 0.38) * 0.14;
+  g += k4 * (s4 * cos(u4) * 0.14);
+
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  mat2 rotT = mat2(0.80, 0.60, -0.60, 0.80);
+  vec2 qp = rot * (q * 2.15 + vec2(t * 0.42, -t * 0.31));
+  vec3 n1 = noised(qp);
+  vec2 qp2 = rot * (qp * 2.12 + vec2(-t * 0.52, t * 0.38));
+  vec3 n2 = noised(qp2);
+  vec2 qp3 = rot * (qp2 * 2.02 + vec2(t * 0.64, t * 0.44));
+  vec3 n3 = noised(qp3);
+
+  h += (n1.x - 0.5) * 0.22 + (n2.x - 0.5) * 0.11 + (n3.x - 0.5) * 0.058;
+  g += rotT * (n1.yz * (0.22 * 2.15))
+     + rotT * (rotT * (n2.yz * (0.11 * 4.56)))
+     + rotT * (rotT * (rotT * (n3.yz * (0.058 * 9.21))));
+  return vec3(h, g.x, g.y);
 }
 
-float surfaceHeight(vec2 p, float t) {
-  vec2 w = vec2(sin(p.y * 0.9 + t * 0.55) * 0.25, cos(p.x * 0.8 - t * 0.48) * 0.25);
-  vec2 q = p + w;
-  float w1 = 0.5 + 0.5 * sin(dot(q, vec2(1.45, 0.92)) + t * 1.15);
-  float w2 = 0.5 + 0.5 * sin(dot(q, vec2(-1.28, 1.56)) - t * 0.95);
-  float w3 = 0.5 + 0.5 * sin(dot(q, vec2(2.35, -1.75)) + t * 1.48);
-  float w4 = 0.5 + 0.5 * sin(dot(q, vec2(-2.85, -1.90)) - t * 1.32);
-  float h = (pow(w1, 1.65) - 0.45) * 0.42 + (pow(w2, 1.55) - 0.45) * 0.34
-          + (pow(w3, 1.75) - 0.45) * 0.19 + (pow(w4, 1.60) - 0.45) * 0.14;
-  h += fbm3(q * 2.15 + vec2(t * 0.42, -t * 0.31)) * 0.36;
-  h += (vnoise(q * 6.2 - vec2(t * 0.85, t * 0.62)) - 0.5) * 0.12;
-  return h;
-}
-
-vec2 voronoiCaustic(vec2 x, float t) {
+// Single domain-warped 3x3 Voronoi caustic pass + organic value-noise ridge filaments (no sine lattice)
+vec4 evaluateCaustics(vec2 p, float t, float fg) {
+  vec3 wn = noised(p * 1.12 + vec2(t * 0.14, -t * 0.11));
+  vec2 warp = vec2(
+    sin(p.y * 1.25 + t * 0.52) * 0.34 + cos(p.x * 0.95 - t * 0.41) * 0.22 + (wn.x - 0.5) * 0.44,
+    cos(p.x * 1.18 - t * 0.47) * 0.34 + sin(p.y * 1.02 + t * 0.36) * 0.22 + (noised(p * 1.15 - t * 0.12 + 5.2).x - 0.5) * 0.44
+  );
+  vec2 x = p + warp;
   vec2 n = floor(x);
   vec2 f = fract(x);
-  vec2 mr = vec2(0.0);
-  float md = 8.0;
+  float d1 = 8.0;
+  float d2 = 8.0;
   for (int j = -1; j <= 1; j++) {
     for (int i = -1; i <= 1; i++) {
       vec2 g = vec2(float(i), float(j));
       vec2 o = 0.5 + 0.45 * sin(t * 0.78 + 6.2831 * hash22(n + g));
       vec2 r = g + o - f;
       float d = dot(r, r);
-      if (d < md) { md = d; mr = r; }
-    }
-  }
-  float edge = 8.0;
-  float secondEdge = 8.0;
-  for (int j = -1; j <= 1; j++) {
-    for (int i = -1; i <= 1; i++) {
-      vec2 g = vec2(float(i), float(j));
-      vec2 o = 0.5 + 0.45 * sin(t * 0.78 + 6.2831 * hash22(n + g));
-      vec2 r = g + o - f;
-      vec2 diff = r - mr;
-      if (dot(diff, diff) > 0.0001) {
-        float ed = dot(0.5 * (mr + r), normalize(diff));
-        if (ed < edge) { secondEdge = edge; edge = ed; }
-        else if (ed < secondEdge) { secondEdge = ed; }
+      if (d < d1) {
+        d2 = d1;
+        d1 = d;
+      } else if (d < d2) {
+        d2 = d;
       }
     }
   }
-  return vec2(edge, secondEdge);
-}
 
-vec2 evaluateCaustics(vec2 p, float t) {
-  vec2 warp = vec2(
-    sin(p.y * 1.25 + t * 0.52) * 0.34 + cos(p.x * 0.95 - t * 0.41) * 0.22 + fbm3(p * 1.15 + t * 0.14) * 0.32,
-    cos(p.x * 1.18 - t * 0.47) * 0.34 + sin(p.y * 1.02 + t * 0.36) * 0.22 + fbm3(p * 1.15 - t * 0.12 + 5.2) * 0.32
-  );
-  vec2 v1 = voronoiCaustic(p + warp, t);
-  float core1 = pow(0.024 / (v1.x + 0.024), 1.95);
-  float halo1 = exp(-v1.x * 7.8) * 0.46;
-  float node1 = exp(-(v1.x + v1.y) * 5.0) * 1.05;
+  float edge = max(0.0, (sqrt(d2) - sqrt(d1)) * 0.72);
+  vec2 pSub = mat2(0.82, -0.57, 0.57, 0.82) * (p * 1.72 - warp * 0.72) + vec2(t * 0.21, -t * 0.17);
+  float rA = 1.0 - abs(noised(pSub).x * 2.0 - 1.0);
+  float rB = 1.0 - abs(noised(pSub * 1.42 + vec2(4.7, -3.1) - t * 0.19).x * 2.0 - 1.0);
+  float subFil = (pow(rA, 6.0) + pow(rB, 6.0) * 0.75) * 0.52;
 
-  mat2 rot = mat2(0.82, -0.57, 0.57, 0.82);
-  vec2 v2 = voronoiCaustic(rot * (p * 1.56 - warp * 0.72) + vec2(3.7, -2.1), t * 1.12 + 2.4);
-  float core2 = pow(0.021 / (v2.x + 0.021), 1.95);
-  float halo2 = exp(-v2.x * 8.4) * 0.34;
-  float node2 = exp(-(v2.x + v2.y) * 5.6) * 0.72;
+  float shift = 0.015 * fg * sin(x.x * 2.6 + x.y * 2.1);
+  float eR = max(edge + shift, 0.0);
+  float eB = max(edge - shift, 0.0);
+  float cR = pow(0.023 / (eR + 0.023), 1.95) * 0.94 + exp(-eR * 7.8) * 0.45;
+  float cG = pow(0.023 / (edge + 0.023), 1.95) * 0.94 + exp(-edge * 7.8) * 0.45;
+  float cB = pow(0.023 / (eB + 0.023), 1.95) * 0.94 + exp(-eB * 7.8) * 0.45;
+  float node = exp(-sqrt(d2) * 3.1) * 0.62;
 
-  float intensity = core1 * 0.90 + halo1 + node1 + (core2 * 0.48 + halo2 + node2) * 0.76 + core1 * core2 * 0.95;
-  return vec2(clamp(intensity, 0.0, 2.3), smoothstep(0.02, 0.44, v1.x));
+  vec3 col = clamp(vec3(cR, cG, cB) + node + subFil + cG * subFil * 0.52, 0.0, 2.25);
+  return vec4(col, smoothstep(0.02, 0.46, edge));
 }
 
 void main() {
@@ -161,11 +185,9 @@ void main() {
   if (rd.y > 0.008) {
     float ceilT = 1.28 / rd.y;
     vec2 sPos = rd.xz * ceilT + vec2(t * 0.18, t * 0.14) + distort * 7.5;
-    float eps = 0.042;
-    float h0 = surfaceHeight(sPos, t);
-    float hx = surfaceHeight(sPos + vec2(eps, 0.0), t);
-    float hz = surfaceHeight(sPos + vec2(0.0, eps), t);
-    vec3 n = normalize(vec3((h0 - hx) * 2.25, -eps * 1.15, (h0 - hz) * 2.25));
+    vec3 ws = waveSurface(sPos, t);
+    float h0 = ws.x;
+    vec3 n = normalize(vec3(-ws.y * 1.95, -1.0, -ws.z * 1.95));
 
     vec3 refracted = refract(rd, -n, 1.333);
     float isTIR = step(length(refracted), 0.001);
@@ -173,7 +195,11 @@ void main() {
 
     vec3 reflDir = reflect(rd, n);
     float troughShade = smoothstep(-0.55, 0.35, h0);
-    vec3 tirCol = mix(vec3(0.055, 0.365, 0.675), vec3(0.195, 0.670, 0.875), troughShade * 0.72 + clamp(reflDir.y * 0.4 + 0.3, 0.0, 1.0) * 0.28);
+    vec3 tirCol = mix(
+      vec3(0.055, 0.365, 0.675),
+      vec3(0.195, 0.670, 0.875),
+      troughShade * 0.72 + clamp(reflDir.y * 0.4 + 0.3, 0.0, 1.0) * 0.28
+    );
 
     float sunAlign = clamp(dot(normalize(refracted + vec3(0.0, 0.001, 0.0)), sunDir), 0.0, 1.0);
     float skyGlow = smoothstep(0.15, 0.92, sunAlign) * (1.0 - isTIR);
@@ -194,19 +220,15 @@ void main() {
   if (rd.y < -0.008) {
     float floorT = 1.48 / (-rd.y);
     vec2 fPos = rd.xz * floorT + vec2(0.0, t * 0.04) + distort * 5.2;
-    float sandRipple = sin(fPos.y * 4.4 + sin(fPos.x * 1.6) * 0.9 + fbm3(fPos * 1.4) * 1.4) * 0.06;
-    float sandGrain = (vnoise(fPos * 11.5) - 0.5) * 0.055 + fbm3(fPos * 2.2) * 0.07;
+    float sandRipple = sin(fPos.y * 4.4 + sin(fPos.x * 1.6) * 0.9) * 0.062;
+    float sandGrain = (noised(fPos * 10.5).x - 0.5) * 0.055;
     vec3 rawSand = vec3(0.89, 0.93, 0.91) + (sandRipple + sandGrain) * vec3(0.24, 0.25, 0.22);
 
     float fgFactor = exp(-floorT * 0.21);
-    float disp = 0.024 * fgFactor;
-    vec2 cPos = fPos * 0.84;
-    vec2 cR = evaluateCaustics(cPos + vec2(disp, disp * 0.45), t);
-    vec2 cG = evaluateCaustics(cPos, t);
-    vec2 cB = evaluateCaustics(cPos - vec2(disp, -disp * 0.45), t);
-    vec3 causticLight = vec3(cR.x * 1.04, cG.x * 1.01, cB.x * 0.97);
+    vec4 caust = evaluateCaustics(fPos * 0.84, t, fgFactor);
+    vec3 causticLight = caust.rgb * vec3(1.03, 1.01, 0.98);
 
-    float sunPool = mix(0.68, 1.02, 1.0 - cG.y * 0.55);
+    float sunPool = mix(0.68, 1.02, 1.0 - caust.w * 0.55);
     float floorSunGlow = 0.82 + 0.34 * exp(-pow((uv.x - 0.48) * 1.45, 2.0)) * fgFactor;
     vec3 litSand = rawSand * sunPool * floorSunGlow + causticLight * vec3(0.92, 0.96, 0.95) * (0.42 + 0.52 * fgFactor);
 
@@ -243,11 +265,13 @@ export function mountUnderwaterShader(
   onModeChange?: (mode: UnderwaterMode) => void,
 ): UnderwaterController {
   let powerSaver = initialPowerSaver;
-  let isVisible = true;
   let isTabActive = !document.hidden;
   let rafId = 0;
-  let lastFrame = -33;
-  const startTime = performance.now();
+  let lastFrameNow = 0;
+  let shaderTime = 0;
+  let warmupFrames = 0;
+  let slowFrameStreak = 0;
+  let resScale = 1.0;
 
   let pointerX = 0.5;
   let pointerY = 0.5;
@@ -291,10 +315,19 @@ export function mountUnderwaterShader(
     return cachedRect;
   };
 
+  const computeEffectiveDpr = () => {
+    const rawDpr = window.devicePixelRatio || 1;
+    const isTouchOrNarrow =
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) ||
+      window.innerWidth <= 768;
+    const baseCap = isTouchOrNarrow ? 1.0 : 1.5;
+    return Math.min(rawDpr, baseCap) * resScale;
+  };
+
   const resize = () => {
     const rect = refreshRect();
     if (!gl) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = computeEffectiveDpr();
     const w = Math.max(1, Math.floor(rect.width * dpr));
     const h = Math.max(1, Math.floor(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -371,38 +404,54 @@ export function mountUnderwaterShader(
       window.cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    lastFrameNow = 0;
   };
 
   const renderFrame = (now: number) => {
     rafId = 0;
-    if (powerSaver || !webglReady || !isVisible || !isTabActive || !gl || !uniforms) return;
+    if (powerSaver || !webglReady || !isTabActive || !gl || !uniforms) return;
 
-    if (now - lastFrame >= 33.0) {
-      lastFrame = now;
-      const dx = targetX - pointerX;
-      const dy = targetY - pointerY;
-      pointerX += dx * 0.12;
-      pointerY += dy * 0.12;
-      pointerVel = Math.min(1.0, pointerVel * 0.88 + Math.hypot(dx, dy) * 3.5);
+    const deltaMs = lastFrameNow > 0 ? Math.min(50, Math.max(1, now - lastFrameNow)) : 16.67;
+    lastFrameNow = now;
+    const dt = deltaMs * 0.001;
+    shaderTime = (shaderTime + dt) % 3600;
 
-      const elapsed = (now - startTime) * 0.001;
-      const age = Math.max(0.0, elapsed - rippleTime);
-
-      gl.uniform2f(uniforms.res, canvas.width, canvas.height);
-      gl.uniform1f(uniforms.time, elapsed);
-      gl.uniform2f(uniforms.pointer, pointerX, pointerY);
-      gl.uniform1f(uniforms.pointerVel, pointerVel);
-      gl.uniform2f(uniforms.ripplePos, rippleX, rippleY);
-      gl.uniform1f(uniforms.rippleAge, age);
-      gl.uniform1f(uniforms.rippleEnergy, age < 4.0 ? rippleEnergy : 0.0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (warmupFrames < 24) {
+      warmupFrames++;
+    } else if (resScale > 0.72) {
+      slowFrameStreak = deltaMs > 26.0 ? slowFrameStreak + 1 : Math.max(0, slowFrameStreak - 1);
+      if (slowFrameStreak >= 18) {
+        resScale = 0.72;
+        slowFrameStreak = 0;
+        resize();
+      }
     }
+
+    const follow = 1.0 - Math.exp(-dt * 8.0);
+    const dx = targetX - pointerX;
+    const dy = targetY - pointerY;
+    pointerX += dx * follow;
+    pointerY += dy * follow;
+    const decay = Math.exp(-dt * 7.5);
+    pointerVel = Math.min(1.0, pointerVel * decay + Math.hypot(dx, dy) * 3.5);
+
+    const age = rippleEnergy > 0 ? Math.max(0.0, shaderTime - rippleTime) : 10.0;
+    if (age >= 4.0) rippleEnergy = 0;
+
+    gl.uniform2f(uniforms.res, canvas.width, canvas.height);
+    gl.uniform1f(uniforms.time, shaderTime);
+    gl.uniform2f(uniforms.pointer, pointerX, pointerY);
+    gl.uniform1f(uniforms.pointerVel, pointerVel);
+    gl.uniform2f(uniforms.ripplePos, rippleX, rippleY);
+    gl.uniform1f(uniforms.rippleAge, age);
+    gl.uniform1f(uniforms.rippleEnergy, rippleEnergy);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     rafId = window.requestAnimationFrame(renderFrame);
   };
 
   const startLoop = () => {
-    if (!rafId && !powerSaver && webglReady && isVisible && isTabActive) {
+    if (!rafId && !powerSaver && webglReady && isTabActive) {
       rafId = window.requestAnimationFrame(renderFrame);
     }
   };
@@ -413,12 +462,11 @@ export function mountUnderwaterShader(
       onModeChange?.('power-saver');
       return;
     }
-    // Lazy GPU/WebGL2 initialization ONLY when Hemat Baterai is off (PERF-W-1)
     ensureWebGL();
     if (!webglReady) {
       stopLoop();
       onModeChange?.('fallback');
-    } else if (!isVisible || !isTabActive) {
+    } else if (!isTabActive) {
       stopLoop();
       onModeChange?.('paused');
     } else {
@@ -441,12 +489,15 @@ export function mountUnderwaterShader(
     if (rect.width <= 0 || rect.height <= 0) return;
     rippleX = (ev.clientX - rect.left) / rect.width;
     rippleY = 1.0 - (ev.clientY - rect.top) / rect.height;
-    rippleTime = (performance.now() - startTime) * 0.001;
+    rippleTime = shaderTime;
     rippleEnergy = 1.0;
   };
 
-  const onScroll = () => {
-    cachedRect = null;
+  const onWindowResize = () => {
+    resScale = 1.0;
+    warmupFrames = 0;
+    slowFrameStreak = 0;
+    resize();
   };
 
   const onVisibility = () => {
@@ -466,25 +517,11 @@ export function mountUnderwaterShader(
     syncMode();
   };
 
-  container.addEventListener('pointermove', onPointerMove, { passive: true });
-  container.addEventListener('pointerdown', onPointerDown, { passive: true });
-  window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('resize', onWindowResize, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', onContextLost);
-
-  let io: IntersectionObserver | null = null;
-  if ('IntersectionObserver' in window) {
-    io = new IntersectionObserver(
-      (entries) => {
-        isVisible = Boolean(entries[0]?.isIntersecting);
-        if (!isVisible) stopLoop();
-        syncMode();
-      },
-      { threshold: 0.02 },
-    );
-    io.observe(container);
-  }
 
   syncMode();
 
@@ -495,13 +532,11 @@ export function mountUnderwaterShader(
     },
     destroy() {
       stopLoop();
-      container.removeEventListener('pointermove', onPointerMove);
-      container.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onWindowResize);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
-      io?.disconnect();
       if (gl) {
         if (program) {
           gl.useProgram(null);

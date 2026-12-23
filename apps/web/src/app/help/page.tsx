@@ -236,7 +236,7 @@ export default function HelpPage() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--surface-canvas)' }}>
+    <div className="help-public-stage">
       <header className="app-topbar glass-light help-public-topbar">
         <Link href="/" className="brand-lockup">
           <span className="brand-mark brand-mark-teal">

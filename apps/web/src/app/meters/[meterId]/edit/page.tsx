@@ -90,13 +90,15 @@ export default function EditMeterPage() {
   return (
     <AppShell>
       <div style={{ maxWidth: 680, margin: '0 auto' }} className="stack-lg">
-        <div>
-          <Link href="/meters" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
-            &larr; Kembali ke Meteran Air
-          </Link>
-          <h1 className="page-title" style={{ marginTop: 4 }}>
-            Ubah Pengaturan Meteran
-          </h1>
+        <div className="page-header" style={{ marginBottom: 0 }}>
+          <div>
+            <Link href="/meters" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+              &larr; Kembali ke Meteran Air
+            </Link>
+            <h1 className="page-title" style={{ marginTop: 4 }}>
+              Ubah Pengaturan Meteran
+            </h1>
+          </div>
         </div>
 
         {!isOwner ? (

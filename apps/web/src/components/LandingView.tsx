@@ -7,8 +7,6 @@ import { useAuth } from '../lib/auth-context';
 import { HydrologicalChart } from '../components/charts/HydrologicalChart';
 import { LeafBatteryIcon, WaterDropIcon } from '../components/ui/Icons';
 import { StatusBadge } from '../components/ui/StatusBadge';
-import { UnderwaterBackdrop } from '../components/underwater/UnderwaterBackdrop';
-import { type UnderwaterMode } from '../components/underwater/water-shader';
 import { type DailySeriesBucket } from '../lib/api-client';
 
 const SAMPLE_SERIES: DailySeriesBucket[] = [
@@ -80,8 +78,7 @@ const SAMPLE_SERIES: DailySeriesBucket[] = [
 const SAMPLE_ANOMALY_DATES = new Set(['2026-12-06']);
 
 export function LandingView() {
-  const { status, powerSaver, togglePowerSaver } = useAuth();
-  const [waterMode, setWaterMode] = useState<UnderwaterMode>('fallback');
+  const { status, powerSaver, togglePowerSaver, waterMode } = useAuth();
   const navWrapRef = useRef<HTMLDivElement | null>(null);
   const [navClearancePx, setNavClearancePx] = useState<number | null>(null);
 
@@ -104,7 +101,7 @@ export function LandingView() {
     waterMode === 'power-saver'
       ? 'Mode hemat baterai aktif: animasi air dimatikan agar perangkat lebih irit daya.'
       : waterMode === 'paused'
-        ? 'Efek air dijeda otomatis saat Anda melihat penjelasan di bawah agar baterai tetap hemat.'
+        ? 'Efek air dijeda otomatis saat tab tidak aktif agar baterai tetap hemat.'
         : waterMode === 'live'
           ? 'Efek air aktif — gerakkan kursor atau sentuh layar untuk melihat riak cahaya alami.'
           : 'Tampilan air tenang statis aktif pada perangkat ini.';
@@ -164,8 +161,8 @@ export function LandingView() {
             : undefined
         }
       >
-        <UnderwaterBackdrop variant="landing" onModeChange={setWaterMode}>
-          <section className="landing-hero-wrap" aria-labelledby="landing-heading">
+        <section className="landing-hero-band" aria-labelledby="landing-heading">
+          <div className="landing-hero-wrap">
             <div className="landing-hero-card glass-uw-hero">
               <div className="landing-eyebrow">
                 <WaterDropIcon width={15} height={15} />
@@ -244,12 +241,12 @@ export function LandingView() {
                 anomalyDates={SAMPLE_ANOMALY_DATES}
               />
             </aside>
-          </section>
-        </UnderwaterBackdrop>
+          </div>
+        </section>
 
         <section id="cara-kerja" className="landing-below-fold" aria-label="Cara kerja ZenQua">
           <div className="container-narrow">
-            <div style={{ maxWidth: '62ch' }}>
+            <div className="landing-below-intro glass-uw-hero">
               <StatusBadge tone="info" showIcon={false}>
                 Cara Kerja ZenQua
               </StatusBadge>
@@ -258,11 +255,12 @@ export function LandingView() {
                   margin: '12px 0 8px',
                   fontSize: 'clamp(1.375rem, 2.4vw, 2rem)',
                   letterSpacing: '-0.02em',
+                  color: 'var(--uw-ink-primary)',
                 }}
               >
                 Tiga langkah sederhana tanpa sensor mahal
               </h2>
-              <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+              <p style={{ margin: 0, color: 'var(--uw-ink-secondary)', maxWidth: '62ch' }}>
                 Dirancang agar seluruh anggota keluarga mudah membaca kondisi air rumah setiap
                 minggu maupun setiap bulan.
               </p>

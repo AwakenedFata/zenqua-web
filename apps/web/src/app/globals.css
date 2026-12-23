@@ -31,7 +31,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--surface-canvas);
+  background-color: var(--uw-midwater);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: 1rem;
@@ -96,17 +96,32 @@ textarea {
   top: 16px;
 }
 
-/* --- Luminous Light Apple Liquid Glass (Landing & Auth floating chrome ONLY) --- */
-.underwater-stage {
-  position: relative;
-  min-height: 100dvh;
-  color: var(--uw-ink-primary);
+/* --- Unified Fixed Underwater Backdrop & Luminous Light Apple Liquid Glass (DEC-024 2nd Amendment) --- */
+.underwater-fixed-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
   background: linear-gradient(
     180deg,
     var(--uw-shallow) 0%,
     var(--uw-midwater) 58%,
     var(--uw-seabed) 100%
   );
+}
+
+.app-foreground-root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+.landing-hero-band {
+  position: relative;
+  color: var(--uw-ink-primary);
   overflow-x: clip;
 }
 
@@ -114,6 +129,14 @@ textarea {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  color: var(--uw-ink-primary);
+  overflow-x: clip;
+}
+
+.help-public-stage {
+  min-height: 100dvh;
+  width: 100%;
 }
 
 .underwater-canvas {
@@ -141,20 +164,8 @@ body.power-saver .underwater-canvas {
   display: none;
 }
 
-.underwater-content {
-  position: relative;
-  z-index: 2;
-}
-
-.underwater-stage-auth > .underwater-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 100dvh;
-  width: 100%;
-}
-
-.underwater-stage :focus-visible {
+.landing-hero-band :focus-visible,
+.underwater-stage-auth :focus-visible {
   outline: 2px solid var(--uw-focus-ring);
   outline-offset: 2px;
 }
@@ -213,16 +224,18 @@ body.power-saver .underwater-canvas {
 }
 
 .glass-light {
-  background: var(--glass-light-surface);
-  border-bottom: 1px solid var(--glass-light-border);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  background: rgba(248, 252, 251, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 16px rgba(6, 36, 51, 0.08);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
   .glass-uw-nav,
   .glass-uw-hero,
-  .glass-uw-status {
+  .glass-uw-status,
+  .landing-footer {
     background: var(--glass-uw-fallback);
   }
   .glass-uw-btn,
@@ -230,15 +243,20 @@ body.power-saver .underwater-canvas {
     background: #ffffff;
     border-color: rgba(12, 75, 92, 0.28);
   }
-  .glass-light {
+  .glass-light,
+  .page-header {
     background: var(--surface-elevated);
+  }
+  .app-sidebar {
+    background: var(--surface-sidebar);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass-uw-nav,
   .glass-uw-hero,
-  .glass-uw-status {
+  .glass-uw-status,
+  .landing-footer {
     background: var(--glass-uw-fallback);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -250,8 +268,14 @@ body.power-saver .underwater-canvas {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .glass-light {
+  .glass-light,
+  .page-header {
     background: var(--surface-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .app-sidebar {
+    background: var(--surface-sidebar);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -259,7 +283,8 @@ body.power-saver .underwater-canvas {
 
 body.power-saver .glass-uw-nav,
 body.power-saver .glass-uw-hero,
-body.power-saver .glass-uw-status {
+body.power-saver .glass-uw-status,
+body.power-saver .landing-footer {
   background: var(--glass-uw-fallback);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -272,8 +297,15 @@ body.power-saver .glass-uw-btn {
   -webkit-backdrop-filter: none;
 }
 
-body.power-saver .glass-light {
+body.power-saver .glass-light,
+body.power-saver .page-header {
   background: var(--surface-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.power-saver .app-sidebar {
+  background: var(--surface-sidebar);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -431,11 +463,15 @@ body.power-saver .glass-light {
 }
 
 .landing-below-fold {
-  background: var(--surface-canvas);
   color: var(--text-primary);
-  padding: clamp(40px, 6vw, 64px) max(20px, env(safe-area-inset-right)) clamp(40px, 6vw, 64px)
+  padding: clamp(20px, 4vw, 40px) max(20px, env(safe-area-inset-right)) clamp(44px, 6vw, 68px)
     max(20px, env(safe-area-inset-left));
-  border-top: 1px solid var(--border-subtle);
+}
+
+.landing-below-intro {
+  max-width: 68ch;
+  border-radius: var(--radius-xl);
+  padding: clamp(18px, 2.8vw, 28px);
 }
 
 .container-narrow {
@@ -447,16 +483,27 @@ body.power-saver .glass-light {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .landing-footer {
-  background: var(--surface-elevated);
-  border-top: 1px solid var(--border-subtle);
-  padding: 28px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+  background: var(--glass-uw-nav);
+  border-top: 1px solid var(--glass-uw-border);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
   font-size: 0.875rem;
-  color: var(--text-secondary);
+  color: var(--uw-ink-secondary);
+}
+
+.landing-footer a {
+  color: var(--uw-cta-primary);
+  font-weight: 600;
+}
+
+.landing-footer a:hover {
+  color: var(--uw-cta-primary-hover);
 }
 
 /* --- Auth Layout (Screens 2-4) --- */
@@ -599,8 +646,10 @@ body.power-saver .glass-light {
   position: sticky;
   top: 0;
   height: 100dvh;
-  background: var(--surface-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  background: rgba(247, 250, 248, 0.88);
+  border-right: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   display: flex;
   flex-direction: column;
   padding: 16px 12px;
@@ -757,6 +806,13 @@ body.power-saver .glass-light {
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 20px;
+  background: rgba(248, 252, 251, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: var(--radius-xl);
+  padding: clamp(14px, 2.2vw, 20px);
+  box-shadow: 0 8px 24px rgba(6, 36, 51, 0.1);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 
 .page-title {
@@ -779,7 +835,7 @@ body.power-saver .glass-light {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 20px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 10px 28px rgba(6, 36, 51, 0.12);
 }
 
 .card-subtle {
@@ -1711,9 +1767,19 @@ details > summary {
   .app-sidebar,
   .app-topbar,
   .skip-link,
+  .underwater-fixed-backdrop,
   .underwater-canvas,
   .underwater-fallback {
     display: none !important;
+  }
+
+  .page-header {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .print-only {
